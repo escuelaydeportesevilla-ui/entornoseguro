@@ -7252,7 +7252,7 @@ function agChipHero() {
   pintarHeroClub = function () { const r = base.apply(this, arguments); try { agChipHero(); } catch (e) {} return r; };
 })();
 // v99: versión visible debajo del logo (Index y servidor): con una captura se sabe qué está cargado en cada instalación
-const ES_VERSION = 'v157';
+const ES_VERSION = 'v158';
 async function pintarVersion() {
   const br = $('.sidebar .brand'); if (!br) return;
   let v = $('#es-version'); if (!v) { v = document.createElement('div'); v.id = 'es-version'; br.after(v); }
@@ -7566,6 +7566,12 @@ GUIA.forEach(t => { if (t[1] === 'Modelo comercial y versiones (solo versión ma
   '<p><b>Dónde se preparan:</b> para un club, en <b>Mis clubes → Gestionar → 📄 Contrato de servicios</b> y <b>Contrato de encargo</b> (salen con sus datos). Para un ayuntamiento o un cliente aún sin alta, en <b>Documentación → Preparar contrato</b>.</p>' +
   '<p><b>Precios de clubes (09/12/2026, sin IVA):</b> implantación 290 € (pago único), mantenimiento 79 €/temporada y formación de refuerzo 50 €/sesión. El club no accede a la aplicación: la usas tú para elaborar su documentación. <b>Descuento:</b> opcional; el 100 % es un cliente bonificado.</p>' +
   '<p><b>Antes de firmar:</b> descarga en Word, completa lo marcado entre corchetes (DNI, IVA según tu régimen fiscal, IBAN) y revisa la denominación completa del prestador. En ayuntamientos, el documento acompaña a la oferta del contrato menor y prevalece la resolución de adjudicación.</p>', 'admin', 'documentacion']); });
+// v158: dossier comercial en la Guía (PDF alojado junto al index en GitHub Pages)
+const DOSSIER_URL = 'https://entornoseguro.escuelaydeporte.com/dossier.pdf';
+GUIA.forEach(t => { if (/Modelo comercial y versiones/.test(t[1])) t[2].unshift(['📘 Dossier de EntornoSeguro (PDF)',
+  '<p>Presentación para ayuntamientos y clubes: qué exigen la LOPIVI y el Protocolo Marco, cómo lo resuelve EntornoSeguro, el servicio de implantación para clubes, garantías y límites, y quiénes somos.</p>' +
+  '<p><a class="btn" href="' + DOSSIER_URL + '" target="_blank" rel="noopener">Abrir el dossier</a></p>' +
+  '<p class="nota">Sin precios: las tarifas van en la propuesta de cada cliente. Para actualizarlo, sustituye el archivo <b>dossier.pdf</b> en la carpeta <b>docs</b> del repositorio, con el mismo nombre.</p>', 'maestro']); });
 // v110 + Ampliacion v1.35: PETICIONES POR ENLACE · ficha, formación del Delegado/a, agentes, autorizaciones y documentos aprobados
 // Enlace personal (14 días, un solo envío), formulario público sin contraseña; los datos se cargan solos y la Matriz la valida el gestor.
 const PET_TXT = { ficha: 'Datos de la ficha', formacion_del: 'Formación del Delegado/a', agentes: 'Agentes deportivos', autorizaciones: 'Autorizaciones familiares (cifras)', documento: 'Documento aprobado' };
