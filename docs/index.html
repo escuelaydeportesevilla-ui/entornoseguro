@@ -7252,7 +7252,7 @@ function agChipHero() {
   pintarHeroClub = function () { const r = base.apply(this, arguments); try { agChipHero(); } catch (e) {} return r; };
 })();
 // v99: versión visible debajo del logo (Index y servidor): con una captura se sabe qué está cargado en cada instalación
-const ES_VERSION = 'v158';
+const ES_VERSION = 'v159';
 async function pintarVersion() {
   const br = $('.sidebar .brand'); if (!br) return;
   let v = $('#es-version'); if (!v) { v = document.createElement('div'); v.id = 'es-version'; br.after(v); }
@@ -8941,6 +8941,116 @@ function nucleoOrg() { return (state.cfg && state.cfg.organismo) || 'el Ayuntami
       } catch (e) { state.tutSrvOk = false; }
     };
   }
+})();
+// v159: «i» informativa en cada plantilla (anexo y requisito del Protocolo Marco) + plantilla «Flujograma de actuación (H2)» sin IA (Anexo 08)
+(function () {
+  const PLANT_INFO = {
+    declaracion: ['Anexo 0A', 'A1', 'El Protocolo Marco propone en el Anexo 0A un modelo de declaración institucional. La entidad la aprueba en su órgano de gobierno y la difunde.', 'No se presenta a la Junta. Lo que se presenta es el Anexo I (aceptación del Protocolo Marco), que es el requisito A2.'],
+    protocolo: ['Anexos 07 y 0B', 'G1 · G2', 'El protocolo propio debe recoger los elementos básicos del Anexo 07, con los objetivos del Anexo 0B. Base: LOPIVI, art. 48.', 'Lo aprueba el órgano de gobierno y se difunde a agentes, familias y menores (G2).'],
+    codigo: ['Anexo 04', 'D1 · D2', 'Modelo de código de conducta para todos los agentes deportivos: trato, contacto físico, comunicación digital, vestuarios, imágenes y desplazamientos.', 'Cada agente firma su aceptación (D2): las hojas salen ya rellenas desde Agentes.'],
+    designacion: ['Anexo II', 'B1', 'Acuerdo interno del órgano de gobierno que designa al Delegado/a de Protección (y suplente). Base: LOPIVI, art. 48.', 'Además hay que presentar el Anexo II oficial por RIPROMEN, y uno nuevo cada vez que cambie la persona.'],
+    canal: ['Anexo 09', 'I1 · I2', 'Canal de comunicación seguro, confidencial y conocido por menores y familias, con versión infantil y QR.', 'Cuélgalo en la instalación y difúndelo con la carta a las familias (I2).'],
+    aut_imagen: ['Anexo 05', 'E1 · E2', 'Autorización familiar para captar y usar imágenes de menores. Base: RGPD, LOPDGDD (art. 7) y LO 1/1982.', 'Se renueva cada temporada. La entidad custodia los originales firmados.'],
+    aut_desplaz: ['Anexo 06', 'F1 · F2', 'Autorización familiar para cada viaje, torneo o actividad con pernocta.', 'Si la entidad no viaja ni pernocta, F1 y F2 pueden quedar en «No aplica».'],
+    actuacion: ['Anexo 08', 'H1', 'Guía para que cualquier agente sepa qué hacer ante una sospecha. Base: deber de comunicar de la LOPIVI (arts. 15 y 16).', 'Complétala con el Flujograma de actuación (H2).'],
+    flujograma: ['Anexo 08', 'H2', 'Esquema de una página del Anexo 08: del primer aviso al seguimiento, con el Delegado/a y los recursos de la ficha.', 'Sin IA. Forma parte del protocolo: cuélgalo y repártelo al personal.'],
+    familias: ['Anexo 09 (difusión)', 'G2 · I2', 'Carta para presentar a las familias el sistema de protección: Delegado/a, medidas, imágenes y canal.', 'Sirve como evidencia de difusión del protocolo y del canal.']
+  };
+  if (!PLANTILLAS.some(p => p[0] === 'flujograma')) {
+    const i = PLANTILLAS.findIndex(p => p[0] === 'actuacion');
+    PLANTILLAS.splice(i >= 0 ? i + 1 : PLANTILLAS.length, 0, ['flujograma', 'Flujograma de actuación (H2)', 'Esquema de una página para colgar y repartir al personal (Anexo 08). Sin IA.', '']);
+  }
+  const FLUJO_CSS = '.flujo{font-family:Arial,sans-serif;font-size:9.5pt;line-height:1.3;color:#0b3057}.flujo .fb{border:2px solid #0b3057;border-radius:10px;padding:5px 10px;margin:0 auto;max-width:620px;background:#fff}.flujo .fd{border:2px dashed #0d818f;background:#eef7f7;text-align:center;font-weight:700}' +
+    '.flujo .fr{border-color:#b42318;background:#fdf1f0}.flujo .fa{text-align:center;font-size:11pt;line-height:1;margin:1px 0;color:#0d818f}.flujo .f3{display:flex;gap:8px;max-width:680px;margin:0 auto}.flujo .f3 .fb{flex:1;margin:0;font-size:9pt}' +
+    '.flujo .fs{display:flex;gap:10px;max-width:680px;margin:0 auto;align-items:stretch}.flujo .fs .fb{flex:1;margin:0}.flujo b.t{display:block;margin-bottom:2px}.flujo .ftel{margin-top:10px;border-top:2px solid #0d818f;padding-top:6px;font-size:9.5pt}';
+  const st = document.createElement('style');
+  st.textContent = '.plant-wrap{position:relative;display:flex}.plant-wrap>.plantilla{flex:1;padding-right:44px}' +
+    '.plant-info{position:absolute;top:9px;right:9px;width:26px;height:26px;border-radius:50%;border:0;background:var(--brand,#0b3057);color:#fff;font:italic 700 15px/26px Georgia,serif;cursor:pointer;padding:0;animation:plantPulse 2.2s ease-out 0s 3;transition:transform .15s}' +
+    '.plant-info:hover,.plant-info:focus-visible{transform:scale(1.15);outline:2px solid var(--accent,#2fa37f);outline-offset:2px}' +
+    '@keyframes plantPulse{0%{box-shadow:0 0 0 0 rgba(13,129,143,.6)}70%{box-shadow:0 0 0 10px rgba(13,129,143,0)}100%{box-shadow:0 0 0 0 rgba(13,129,143,0)}}' +
+    '@media (prefers-reduced-motion:reduce){.plant-info{animation:none}}' +
+    '#plant-pop{position:absolute;z-index:80;width:min(340px,calc(100vw - 24px));background:var(--panel,#fff);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--brand,#0b3057);border-radius:12px;box-shadow:0 10px 30px rgba(11,48,87,.2);padding:14px 16px;font-size:.92rem;line-height:1.45}' +
+    '#plant-pop h4{margin:0 26px 6px 0;color:var(--brand,#0b3057);font-size:1rem}#plant-pop .pp-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}#plant-pop .pp-chip{background:color-mix(in srgb,var(--brand,#0b3057) 10%,transparent);color:var(--brand,#0b3057);border-radius:99px;padding:2px 10px;font-weight:600;font-size:.82rem}' +
+    '#plant-pop p{margin:0 0 6px}#plant-pop .pp-x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:1.2rem;cursor:pointer;color:var(--muted)}' +
+    FLUJO_CSS;
+  document.head.appendChild(st);
+
+  let pop = null;
+  const cerrarPop = () => { if (pop) { pop.remove(); pop = null; } };
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarPop(); });
+  document.addEventListener('click', ev => { if (pop && !pop.contains(ev.target) && !ev.target.closest('.plant-info')) cerrarPop(); });
+  function abrirPop(btn, id) {
+    const info = PLANT_INFO[id]; const p = PLANTILLAS.find(x => x[0] === id); if (!info || !p) return;
+    if (pop && pop.dataset.id === id) { cerrarPop(); return; }
+    cerrarPop();
+    pop = document.createElement('div'); pop.id = 'plant-pop'; pop.dataset.id = id; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Referencia en el Protocolo Marco');
+    pop.innerHTML = '<button type="button" class="pp-x" aria-label="Cerrar">×</button><h4>' + esc(p[1]) + '</h4>' +
+      '<div class="pp-chips"><span class="pp-chip">Protocolo Marco · ' + esc(info[0]) + '</span><span class="pp-chip">Matriz · ' + esc(info[1]) + '</span></div>' +
+      '<p>' + esc(info[2]) + '</p><p class="nota">💡 ' + esc(info[3]) + '</p>';
+    document.body.appendChild(pop);
+    const r = btn.getBoundingClientRect(), w = pop.offsetWidth;
+    pop.style.top = (window.scrollY + r.bottom + 8) + 'px';
+    pop.style.left = Math.max(12, Math.min(window.scrollX + r.right - w, window.scrollX + document.documentElement.clientWidth - w - 12)) + 'px';
+    pop.querySelector('.pp-x').onclick = cerrarPop; pop.querySelector('.pp-x').focus();
+  }
+  function decorar() {
+    const lista = $('#plant-lista'); if (!lista) return;
+    lista.querySelectorAll(':scope > .plantilla[data-plant]').forEach(b => {
+      const id = b.dataset.plant; if (!PLANT_INFO[id]) return;
+      const w = document.createElement('div'); w.className = 'plant-wrap'; b.replaceWith(w); w.appendChild(b);
+      const i = document.createElement('button'); i.type = 'button'; i.className = 'plant-info'; i.textContent = 'i';
+      i.title = 'Qué parte del Protocolo Marco'; i.setAttribute('aria-label', 'Qué parte del Protocolo Marco: ' + (PLANTILLAS.find(x => x[0] === id) || [])[1]);
+      i.onclick = ev => { ev.stopPropagation(); abrirPop(i, id); };
+      w.appendChild(i);
+    });
+  }
+  const arrancarObs = () => { const l = $('#plant-lista'); if (!l) return setTimeout(arrancarObs, 500); new MutationObserver(() => { cerrarPop(); decorar(); }).observe(l, { childList: true }); decorar(); };
+  arrancarObs();
+
+  function htmlFlujo(e, dir) {
+    const v = (x, d) => x ? esc(x) : '<span class="campo">[' + d + ']</span>';
+    const del = 'Delegado/a de Protección: ' + v(e.delegado_nombre, 'NOMBRE') + ' · ' + v(e.delegado_telefono, 'TELÉFONO') + (e.delegado_email ? ' · ' + esc(e.delegado_email) : '');
+    const sup = e.suplente_nombre ? 'Suplente: ' + esc(e.suplente_nombre) + (e.suplente_telefono ? ' · ' + esc(e.suplente_telefono) : '') : 'Suplente o Presidencia: ' + v(e.presidencia_nombre, 'NOMBRE');
+    const rec = (k, d) => dir[k] ? esc(dir[k]) : '<span class="campo">[' + d + ']</span>';
+    const fp = e.protocolo_fecha ? ' Forma parte del protocolo de protección aprobado el ' + fechaCorta(e.protocolo_fecha) + '.' : '';
+    return '<style>' + FLUJO_CSS + '</style><div class="flujo">' +
+      '<div class="fb"><b class="t">1. Detectas algo o alguien te lo cuenta</b>Un menor, una familia, un compañero o una compañera, o lo ves tú.</div><div class="fa">▼</div>' +
+      '<div class="fb fd">¿Hay riesgo inmediato para el menor?</div><div class="fa">▼</div>' +
+      '<div class="fs"><div class="fb fr"><b class="t">SÍ</b>Llama al <b>112</b> y protege al menor: no le dejes solo/a. Después, sigue con el paso 3.</div><div class="fb"><b class="t">NO</b>Sigue con el paso 2.</div></div><div class="fa">▼</div>' +
+      '<div class="fb"><b class="t">2. Escucha y anota</b>Escucha sin interrogar. No prometas guardar el secreto. No confrontes ni investigues. Anota sus palabras literales, la fecha y la hora.</div><div class="fa">▼</div>' +
+      '<div class="fb"><b class="t">3. Comunícalo hoy mismo</b>' + del + '<br>Si está implicado/a: ' + sup + '.</div><div class="fa">▼</div>' +
+      '<div class="fb"><b class="t">4. El Delegado/a de Protección</b>Registra la comunicación, adopta las medidas de protección provisionales que hagan falta e informa a la Presidencia.</div><div class="fa">▼</div>' +
+      '<div class="fb fd">¿Qué tipo de situación parece?</div><div class="fa">▼</div>' +
+      '<div class="f3"><div class="fb"><b class="t">Indicios de delito</b>Comunicación a Policía o Guardia Civil y a Fiscalía de Menores (' + rec('fiscalia_menores', 'FISCALÍA') + '). La entidad no investiga.</div>' +
+      '<div class="fb"><b class="t">Indicios de violencia sin delito</b>Comunicación a Servicios Sociales (' + rec('servicios_sociales', 'SERVICIOS SOCIALES') + '). En paralelo, expediente informativo de la entidad, sin interferir.</div>' +
+      '<div class="fb"><b class="t">Situación interna</b>Expediente informativo de la entidad. Las medidas disciplinarias las decide el órgano de gobierno.</div></div><div class="fa">▼</div>' +
+      '<div class="fb"><b class="t">5. Seguimiento y cierre</b>Apoyo al menor, reintegración en la actividad y cierre en el registro. Solo se informa a quien deba intervenir.</div>' +
+      '<div class="ftel"><b>Teléfonos de ayuda:</b> Emergencias 112 · Ayuda a la infancia 116 111 · Fundación ANAR 900 20 20 10 · Notificación de maltrato infantil (Junta de Andalucía) 900 851 818' +
+      (dir.policia_local ? ' · Policía Local ' + esc(dir.policia_local) : '') + '.</div>' +
+      '<p style="font-size:8.5pt;color:#555;margin-top:6px">Protocolo Marco (Orden de 18/11/2024) · Anexo 08 · LOPIVI, arts. 15 y 16.' + fp + '</p></div>';
+  }
+  const prepOrig = prepararPlantilla;
+  prepararPlantilla = async function (id, boton) {
+    if (id !== 'flujograma') return prepOrig.apply(this, arguments);
+    $$('.plantilla').forEach(x => x.classList.toggle('activa', x === boton));
+    if (!state.entidades.length) state.entidades = await run(() => API.call('listarEntidades'));
+    const e = state.entidades.find(x => x.id === $('#plant-entidad').value) || (state.club ? state.entidades[0] : null);
+    const out = $('#plant-out');
+    if (!e) { out.innerHTML = '<p class="aviso-inc">Elige primero la entidad.</p>'; return; }
+    if (!state.dir) { try { state.dir = await API.call('directorio'); } catch (er) { state.dir = {}; } }
+    const dir = state.dir || {};
+    const falta = [['delegado_nombre', 'Delegado/a'], ['delegado_telefono', 'teléfono del Delegado/a']].filter(([k]) => !e[k]).map(x => x[1])
+      .concat(dir.servicios_sociales ? [] : ['Servicios Sociales (Directorio)'], dir.fiscalia_menores ? [] : ['Fiscalía de Menores (Directorio)']);
+    out.innerHTML = '<div class="card"><h3>🔀 Flujograma de actuación · ' + esc(e.nombre || '') + '</h3>' +
+      '<p>Una página con los pasos ante una posible situación de violencia, con los datos de la ficha y del directorio. Sin IA.</p>' +
+      (falta.length ? '<p class="aviso-inc">Saldrá marcado en el documento: ' + esc(falta.join(', ')) + '. Complétalo en la ficha o en el Directorio de recursos para que no aparezca.</p>' : '') +
+      '<div class="actions"><button type="button" class="btn" id="flujo-pdf">📄 Ver flujograma (PDF)</button> <button type="button" class="btn ghost" id="flujo-word">Word</button></div>' +
+      '<p class="nota">Evidencia de <b>H2</b> en la Matriz: cuélgalo en la instalación, repártelo al personal y enlaza el documento.</p></div>';
+    const html = w => plantillaInforme('Flujograma de actuación', (e.nombre || 'Entidad') + ' · ante una posible situación de violencia', htmlFlujo(e, dir), w, 'EntornoSeguro · Flujograma de actuación (Anexo 08).');
+    $('#flujo-pdf').onclick = () => abrirInforme(html(false));
+    $('#flujo-word').onclick = () => descargar('\ufeff' + html(true), 'application/msword', nombreInf('flujograma-' + (e.nombre || 'entidad')));
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 })();
 // ---------- FIN BLOQUE ENTORNOSEGURO (coordinación + guía) ----------
 
