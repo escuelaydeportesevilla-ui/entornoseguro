@@ -7252,7 +7252,7 @@ function agChipHero() {
   pintarHeroClub = function () { const r = base.apply(this, arguments); try { agChipHero(); } catch (e) {} return r; };
 })();
 // v99: versión visible debajo del logo (Index y servidor): con una captura se sabe qué está cargado en cada instalación
-const ES_VERSION = 'v163';
+const ES_VERSION = 'v164';
 async function pintarVersion() {
   const br = $('.sidebar .brand'); if (!br) return;
   let v = $('#es-version'); if (!v) { v = document.createElement('div'); v.id = 'es-version'; br.after(v); }
@@ -9095,6 +9095,7 @@ GUIA.forEach(t => { if (t[1] === 'Incidencias y comunicaciones') t[2].push(['¿D
       '.sidebar .nav-grupo.np-g.np-cerrado .np-n{display:inline;font-weight:600;letter-spacing:0;text-transform:none;margin-left:4px}' +
       '.sidebar .user .tamano button{min-height:30px;min-width:34px;padding:2px 6px}.sidebar .ed-marca{max-width:120px}' +
       '.sidebar nav .np-oculto,.sidebar nav .np-nobusca{display:none !important}' +
+      '.sidebar nav.np-maestra>*{order:2}.sidebar nav.np-maestra>.np-o0{order:0}.sidebar nav.np-maestra>.np-o1{order:1}' +
       '#np-buscar{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:0 0 8px;background:var(--panel)}' +
       '#np-buscar::before{content:"";width:15px;height:15px;flex:none;background:var(--muted);-webkit-mask:' + LU + ' center/contain no-repeat;mask:' + LU + ' center/contain no-repeat}' +
       '#np-buscar input{border:0;outline:0;background:none;font:inherit;font-size:.9rem;flex:1;min-width:0;padding:0;min-height:0;color:var(--ink)}' +
@@ -9131,6 +9132,11 @@ GUIA.forEach(t => { if (t[1] === 'Incidencias y comunicaciones') t[2].push(['¿D
         const n = xs.filter(visible).length, sp = g.querySelector('.np-n'), tx = '· ' + n; if (sp && sp.textContent !== tx) sp.textContent = tx;
         xs.forEach(b => { if (b.classList.contains('np-oculto') !== cerrado) b.classList.toggle('np-oculto', cerrado); });
       });
+      // v164: en la maestra, Administración justo debajo de Seguimiento (solo orden visual, en escritorio)
+      const maestra = typeof esMaestra === 'function' && esMaestra() && !(state.me && state.me.rol === 'agente');
+      if (nav.classList.contains('np-maestra') !== maestra) nav.classList.toggle('np-maestra', maestra);
+      grupos.forEach((g, i) => { const adm = /Administraci/.test(nombre(g)), cls = i === 0 ? 'np-o0' : adm ? 'np-o1' : '';
+        [g, ...hijos(g)].forEach(el => { ['np-o0', 'np-o1'].forEach(c => { const on = c === cls; if (el.classList.contains(c) !== on) el.classList.toggle(c, on); }); }); });
       const q = norm(busca);
       nav.querySelectorAll('button').forEach(b => { const no = !!q && !norm(b.textContent).includes(q); if (b.classList.contains('np-nobusca') !== no) b.classList.toggle('np-nobusca', no); });
       grupos.forEach(g => { const no = !!q && !hijos(g).some(b => visible(b) && !b.classList.contains('np-nobusca')); if (g.classList.contains('np-nobusca') !== no) g.classList.toggle('np-nobusca', no); });
