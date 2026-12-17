@@ -7252,7 +7252,7 @@ function agChipHero() {
   pintarHeroClub = function () { const r = base.apply(this, arguments); try { agChipHero(); } catch (e) {} return r; };
 })();
 // v99: versión visible debajo del logo (Index y servidor): con una captura se sabe qué está cargado en cada instalación
-const ES_VERSION = 'v161';
+const ES_VERSION = 'v162';
 async function pintarVersion() {
   const br = $('.sidebar .brand'); if (!br) return;
   let v = $('#es-version'); if (!v) { v = document.createElement('div'); v.id = 'es-version'; br.after(v); }
@@ -9066,6 +9066,92 @@ GUIA.forEach(t => { if (t[1] === 'Incidencias y comunicaciones') t[2].push(['¿D
   '<p><b>Qué hace el personal:</b> avisar siempre al <b>Delegado/a de Protección de su entidad</b>, también si el hecho ocurrió en una actividad de la federación (concentración, campeonato, curso). Si hay riesgo inmediato, primero el 112.</p>' +
   '<p><b>Qué hace el Delegado/a:</b> si el caso afecta a una actividad federativa, lo comunica también al Comisionado del Menor Deportista de esa federación.</p>' +
   '<p class="nota">En los documentos de la app se usa solo «Delegado/a de Protección» para que nadie dude a quién avisar.</p>']); });
+// v162: barra lateral de escritorio (solo aspecto). Iconos por CSS, grupos plegables y buscador.
+// No sustituye ni mueve botones: solo añade clases e iconos. En móvil (≤860 px) no cambia nada.
+(function () {
+  try {
+    const IC = {
+      panel: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z', alertas: 'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0', espacio: 'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',
+      entidades: 'M4 21V5l8-3 8 3v16M9 21v-5h6v5M8 9h2M14 9h2', matriz: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', riesgos: 'M12 3 2 20h20zM12 10v4M12 17h.01',
+      agentes: 'M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M22 20v-2a4 4 0 0 0-3-3.9', formacion: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
+      autorizaciones: 'M14 3H6v18h12V7zM14 3v4h4M9 14l2 2 4-4', incidencias: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', encuestas: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5',
+      asistente: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z', plantillas: 'M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6', contenidos: 'M3 11v3l12 5V6L3 11zM15 9h3a2 2 0 0 1 0 6h-3',
+      documentos: 'M3 6h6l2 2h10v11H3z', biblioteca: 'M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6M20 4v14h-6', informes: 'M4 20V10M10 20V4M16 20v-7M2 20h20',
+      clubes: 'M3 10.5 12 3l9 7.5V21H3zM9 21v-6h6v6', agclubes: 'M3 10.5 12 3l9 7.5V21H3zM9 21v-6h6v6', instancias: 'M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M2 10l10-6 10 6z',
+      usuarios: 'M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21v-1a6 6 0 0 1 9-5.2M18 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4', documentacion: 'M3 7h18v13H3zM8 7V4h8v3M3 12h18',
+      misdatos: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', guia: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01' };
+    const svg = d => 'url("data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='" + d + "'/></svg>") + '")';
+    const CH = svg('M6 9l6 6 6-6'), LU = svg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-5-5');
+    let css = '@media (min-width:861px){' +
+      '.sidebar nav button{justify-content:flex-start;align-items:center;gap:11px}' +
+      '.sidebar nav button[data-view]::before{content:"";flex:none;width:19px;height:19px;background:currentColor;opacity:.78;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}' +
+      '.sidebar nav button .badge{margin-left:auto}' +
+      'body:not(.con-gestor) .sidebar nav button.active{background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand);font-weight:700;box-shadow:none}' +
+      'body:not(.con-gestor) .sidebar nav button.active::before{background:var(--brand-2);opacity:1}' +
+      '.sidebar .nav-grupo.np-g{cursor:pointer;user-select:none;border-radius:8px}.sidebar .nav-grupo.np-g:hover{background:color-mix(in srgb,var(--brand) 6%,transparent)}' +
+      '.sidebar .nav-grupo.np-g:focus-visible{outline:2px solid var(--brand-2);outline-offset:1px}' +
+      '.sidebar .nav-grupo.np-g::after{content:"";margin-left:auto;width:13px;height:13px;background:currentColor;-webkit-mask:' + CH + ' center/contain no-repeat;mask:' + CH + ' center/contain no-repeat;transition:transform .15s}' +
+      '.sidebar .nav-grupo.np-g.np-cerrado::after{transform:rotate(-90deg)}' +
+      '.sidebar .nav-grupo.np-g.np-cerrado .np-n{display:inline;font-weight:600;letter-spacing:0;text-transform:none;margin-left:4px}' +
+      '.sidebar .user .tamano button{min-height:30px;min-width:34px;padding:2px 6px}.sidebar .ed-marca{max-width:120px}' +
+      '.sidebar nav .np-oculto,.sidebar nav .np-nobusca{display:none !important}' +
+      '#np-buscar{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:0 0 8px;background:var(--panel)}' +
+      '#np-buscar::before{content:"";width:15px;height:15px;flex:none;background:var(--muted);-webkit-mask:' + LU + ' center/contain no-repeat;mask:' + LU + ' center/contain no-repeat}' +
+      '#np-buscar input{border:0;outline:0;background:none;font:inherit;font-size:.9rem;flex:1;min-width:0;padding:0;min-height:0;color:var(--ink)}' +
+      'body.con-gestor #np-buscar{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}body.con-gestor #np-buscar input{color:#fff}' +
+      '@media (prefers-reduced-motion:reduce){.sidebar .nav-grupo.np-g::after{transition:none}}' +
+      '}.np-n{display:none}@media (max-width:860px){#np-buscar{display:none}}';
+    Object.keys(IC).forEach(k => { css += '.sidebar nav button[data-view="' + k + '"]{--ico:' + svg(IC[k]) + '}'; });
+    const st = document.createElement('style'); st.id = 'np-css'; st.textContent = css; document.head.appendChild(st);
+
+    const KEY = 'es_menu_plegados';
+    const leer = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
+    const guardar = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
+    const nombre = g => g.textContent.replace(/·\s*\d+\s*$/, '').replace(/^[^\p{L}]+/u, '').trim();
+    const hijos = g => { const xs = []; let n = g.nextElementSibling; while (n && !n.classList.contains('nav-grupo')) { if (n.tagName === 'BUTTON') xs.push(n); n = n.nextElementSibling; } return xs; };
+    const visible = b => b.style.display !== 'none' && !b.hidden;
+    let busca = '';
+    function aplicar() {
+      const nav = $('#menu-principal'); if (!nav) return;
+      const pl = leer(), grupos = [...nav.querySelectorAll('.nav-grupo')];
+      grupos.forEach((g, i) => {
+        const xs = hijos(g), nom = nombre(g);
+        if (i === 0) { xs.forEach(b => b.classList.remove('np-oculto')); return; } // el primer grupo (Panel, Alertas, Mi espacio) siempre abierto
+        if (!g.classList.contains('np-g')) {
+          g.classList.add('np-g'); g.removeAttribute('aria-hidden'); g.setAttribute('role', 'button'); g.tabIndex = 0;
+          const sp = document.createElement('span'); sp.className = 'np-n'; g.appendChild(sp);
+          const tog = () => { const o = leer(), n = nombre(g); o[n] = !o[n]; guardar(o); aplicar(); };
+          g.addEventListener('click', tog); g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tog(); } });
+        }
+        const activo = xs.some(b => b.classList.contains('active'));
+        const cerrado = !busca && !!pl[nom] && !activo;
+        if (g.classList.contains('np-cerrado') !== cerrado) g.classList.toggle('np-cerrado', cerrado);
+        const ae = cerrado ? 'false' : 'true'; if (g.getAttribute('aria-expanded') !== ae) g.setAttribute('aria-expanded', ae);
+        if (!g.querySelector('.np-n')) { const s2 = document.createElement('span'); s2.className = 'np-n'; g.appendChild(s2); }
+        const n = xs.filter(visible).length, sp = g.querySelector('.np-n'), tx = '· ' + n; if (sp && sp.textContent !== tx) sp.textContent = tx;
+        xs.forEach(b => { if (b.classList.contains('np-oculto') !== cerrado) b.classList.toggle('np-oculto', cerrado); });
+      });
+      const q = norm(busca);
+      nav.querySelectorAll('button').forEach(b => { const no = !!q && !norm(b.textContent).includes(q); if (b.classList.contains('np-nobusca') !== no) b.classList.toggle('np-nobusca', no); });
+      grupos.forEach(g => { const no = !!q && !hijos(g).some(b => visible(b) && !b.classList.contains('np-nobusca')); if (g.classList.contains('np-nobusca') !== no) g.classList.toggle('np-nobusca', no); });
+    }
+    function montar() {
+      const nav = $('#menu-principal'); if (!nav) return setTimeout(montar, 400);
+      if (!$('#np-buscar')) {
+        nav.insertAdjacentHTML('beforebegin', '<label id="np-buscar"><input type="search" placeholder="Buscar en el menú" aria-label="Buscar en el menú" autocomplete="off"></label>');
+        const inp = $('#np-buscar input');
+        inp.addEventListener('input', () => { busca = inp.value; aplicar(); });
+        inp.addEventListener('keydown', ev => {
+          if (ev.key === 'Escape') { inp.value = ''; busca = ''; aplicar(); }
+          if (ev.key === 'Enter') { ev.preventDefault(); const b = [...nav.querySelectorAll('button')].find(x => visible(x) && !x.classList.contains('np-nobusca') && !x.classList.contains('np-oculto')); if (b) { b.click(); inp.value = ''; busca = ''; aplicar(); } }
+        });
+      }
+      let t = null; new MutationObserver(() => { clearTimeout(t); t = setTimeout(aplicar, 30); }).observe(nav, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+      aplicar();
+    }
+    montar();
+  } catch (e) { /* si algo falla, el menú queda exactamente como antes */ }
+})();
 // ---------- FIN BLOQUE ENTORNOSEGURO (coordinación + guía) ----------
 
 </script>
