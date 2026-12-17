@@ -7252,7 +7252,7 @@ function agChipHero() {
   pintarHeroClub = function () { const r = base.apply(this, arguments); try { agChipHero(); } catch (e) {} return r; };
 })();
 // v99: versión visible debajo del logo (Index y servidor): con una captura se sabe qué está cargado en cada instalación
-const ES_VERSION = 'v160';
+const ES_VERSION = 'v161';
 async function pintarVersion() {
   const br = $('.sidebar .brand'); if (!br) return;
   let v = $('#es-version'); if (!v) { v = document.createElement('div'); v.id = 'es-version'; br.after(v); }
@@ -8344,11 +8344,19 @@ const LOGO_COLABORA = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANwAAACmCAM
       '#login .login-card .colabora{justify-content:center}#login-hero .colabora{color:rgba(255,255,255,.85);margin-top:-8px}#login-hero .colabora img{height:46px}' +
       '@media (min-width:900px){#login .login-card .colabora{display:none}}body.con-gestor .sidebar .colabora{color:rgba(255,255,255,.8)}';
     document.head.appendChild(st); }
-  const html = '<div class="colabora"><span>Colabora</span><img src="' + LOGO_COLABORA + '" alt="CCastro Consultora"></div>';
-  const poner = el => { if (el && !(el.nextElementSibling && el.nextElementSibling.classList.contains('colabora'))) el.insertAdjacentHTML('afterend', html); };
-  poner($('#login .login-card > .copy'));
-  poner($('#login-hero .lh-pie'));
-  poner($('.sidebar .user .copy'));
+  // v161: sin «Colabora». Menú lateral: banner de Escuela&Deporte; portada: tarjeta de Escuela&Deporte (imágenes tal como las entregó el usuario)
+  const IMG = 'https://entornoseguro.escuelaydeporte.com/img/';
+  const st2 = document.createElement('style');
+  st2.textContent = '.ed-marca{margin:10px 0 0}.ed-marca img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.12)}' +
+    '.sidebar .ed-marca{max-width:150px}#login-hero .ed-marca{max-width:340px;margin-top:4px}#login .login-card .ed-marca{max-width:300px;margin:12px auto 0}' +
+    '@media (min-width:900px){#login .login-card .ed-marca{display:none}}';
+  document.head.appendChild(st2);
+  const marca = (src, alt) => '<div class="ed-marca"><img src="' + IMG + src + '" alt="' + alt + '"></div>';
+  const poner = (el, h) => { if (el && !(el.nextElementSibling && el.nextElementSibling.classList.contains('ed-marca'))) el.insertAdjacentHTML('afterend', h); };
+  const tarjeta = marca('ed-tarjeta.png', 'Escuela &amp; Deporte'), banner = marca('ed-banner.png', 'Escuela &amp; Deporte · Educación, actividad y valores');
+  poner($('#login .login-card > .copy'), tarjeta);
+  poner($('#login-hero .lh-pie'), tarjeta);
+  poner($('.sidebar .user .copy'), banner);
 })();
 // v132 + Ampliacion v1.46: nivel de servicio y seguimiento por ayuntamiento (maestra · Ayuntamientos)
 const NIVELES_AYTO = [['Autogestión', 'Autogestión'], ['Acompañado', 'Acompañado · revisión semestral'], ['Gestionado', 'Gestionado · revisión trimestral']];
