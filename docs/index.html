@@ -7252,7 +7252,7 @@ function agChipHero() {
   pintarHeroClub = function () { const r = base.apply(this, arguments); try { agChipHero(); } catch (e) {} return r; };
 })();
 // v99: versión visible debajo del logo (Index y servidor): con una captura se sabe qué está cargado en cada instalación
-const ES_VERSION = 'v165';
+const ES_VERSION = 'v166';
 async function pintarVersion() {
   const br = $('.sidebar .brand'); if (!br) return;
   let v = $('#es-version'); if (!v) { v = document.createElement('div'); v.id = 'es-version'; br.after(v); }
@@ -9127,7 +9127,7 @@ GUIA.forEach(t => { if (t[1] === 'Incidencias y comunicaciones') t[2].push(['¿D
       const pl = leer(), grupos = [...nav.querySelectorAll('.nav-grupo')];
       grupos.forEach((g, i) => {
         const xs = hijos(g), nom = nombre(g);
-        if (i === 0) { xs.forEach(b => b.classList.remove('np-oculto')); return; } // el primer grupo (Panel, Alertas, Mi espacio) siempre abierto
+        if (i === 0) { xs.forEach(b => { if (b.classList.contains('np-oculto')) b.classList.remove('np-oculto'); }); return; } // el primer grupo (Panel, Alertas, Mi espacio) siempre abierto
         if (!g.classList.contains('np-g')) {
           g.classList.add('np-g'); g.removeAttribute('aria-hidden'); g.setAttribute('role', 'button'); g.tabIndex = 0;
           const sp = document.createElement('span'); sp.className = 'np-n'; g.appendChild(sp);
@@ -9167,6 +9167,66 @@ GUIA.forEach(t => { if (t[1] === 'Incidencias y comunicaciones') t[2].push(['¿D
     }
     montar();
   } catch (e) { /* si algo falla, el menú queda exactamente como antes */ }
+})();
+// v166: solo escritorio y solo estético. Ruta «Estás aquí», pulso en la opción activa al entrar
+// y cuenta (texto, contraseña, salir) en una línea al pie que abre un recuadro. No cambia ningún botón ni función.
+(function () {
+  try {
+    const css = '@media (min-width:861px){' +
+      '.sidebar .nav-grupo.np-g{white-space:nowrap}.sidebar .nav-grupo .np-n{font-size:.95em}' +
+      '#np-ruta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:-6px 0 14px}' +
+      '#np-ruta .np-aqui{background:color-mix(in srgb,var(--brand-2) 16%,transparent);color:var(--brand);font-weight:700;font-size:.75rem;border-radius:99px;padding:2px 9px}' +
+      '#np-ruta b{color:var(--brand)}' +
+      '.sidebar nav button.np-pulso{animation:npPulso 1.1s ease-out 2}' +
+      '@keyframes npPulso{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand-2) 60%,transparent)}to{box-shadow:0 0 0 9px transparent}}' +
+      '.sidebar .user{display:none}' +
+      '.sidebar .user.np-pop{display:flex;position:fixed;left:16px;bottom:70px;width:270px;z-index:80;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(11,48,87,.22);padding:14px;gap:6px}' +
+      '.sidebar .user.np-pop :is(span,small,b,strong,div){color:#1b2a38 !important}.sidebar .user.np-pop .link{color:var(--brand) !important;text-align:left}' +
+      '.sidebar .user.np-pop .tamano span{color:#4a5b6b !important}' +
+      '#np-cuenta{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:10px 6px 2px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;cursor:pointer;text-align:left}' +
+      '#np-cuenta .np-ini{width:34px;height:34px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--brand-2) 18%,#fff);color:var(--brand);font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center}' +
+      '#np-cuenta .np-nom{flex:1;min-width:0;font-size:.85rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#np-cuenta .np-nom small{display:block;opacity:.75}' +
+      '#np-cuenta:hover{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:0 0 10px 10px}' +
+      'body.con-gestor #np-cuenta{border-top-color:rgba(255,255,255,.25)}body.con-gestor #np-cuenta .np-ini{background:rgba(255,255,255,.18);color:#fff}' +
+      '.sidebar>.ed-marca{max-width:96px;margin:8px 0 0}' +
+      '@media (prefers-reduced-motion:reduce){.sidebar nav button.np-pulso{animation:none}}' +
+      '}@media (max-width:860px){#np-ruta,#np-cuenta,.sidebar>.ed-marca{display:none !important}.sidebar .user.np-pop{position:static;box-shadow:none;width:auto}}';
+    const st = document.createElement('style'); st.id = 'np2-css'; st.textContent = css; document.head.appendChild(st);
+    const txt = el => (el.querySelector('.l-long') || el).textContent.replace(/·\s*\d+\s*$/, '').replace(/^[^\p{L}]+/u, '').replace(/\s+\d+\s*$/, '').trim();
+    function grupoDe(b) { let n = b.previousElementSibling; while (n && !n.classList.contains('nav-grupo')) n = n.previousElementSibling; return n ? txt(n) : ''; }
+    function montar() {
+      const nav = $('#menu-principal'), side = $('.sidebar'), user = $('.sidebar .user'), main = $('#app main');
+      if (!nav || !side || !user || !main) return setTimeout(montar, 400);
+      if (!$('#np-ruta')) main.insertAdjacentHTML('afterbegin', '<div id="np-ruta" aria-label="Estás aquí"></div>');
+      const ruta = $('#np-ruta');
+      let ultimo = null;
+      const actualizar = () => {
+        const b = nav.querySelector('button.active'); if (!b) return;
+        const g = grupoDe(b), h = '<span class="np-aqui">Estás aquí</span>' + (g ? '<span>' + esc(g) + '</span><span aria-hidden="true">›</span>' : '') + '<b>' + esc(txt(b)) + '</b>';
+        if (ruta.innerHTML !== h) ruta.innerHTML = h;
+        if (b !== ultimo) { if (ultimo) ultimo.classList.remove('np-pulso'); ultimo = b; b.classList.remove('np-pulso'); void b.offsetWidth; b.classList.add('np-pulso'); setTimeout(() => b.classList.remove('np-pulso'), 2400); }
+      };
+      let t = null; new MutationObserver(() => { if (!t) t = setTimeout(() => { t = null; actualizar(); }, 40); }).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      actualizar();
+      // banner de Escuela & Deporte: sigue a la vista en la barra, más pequeño
+      const mover = () => { const m = $('.sidebar .user .ed-marca'); if (m) side.insertBefore(m, user); };
+      mover(); setTimeout(mover, 1500);
+      if (!$('#np-cuenta')) {
+        user.insertAdjacentHTML('afterend', '<button type="button" id="np-cuenta" aria-expanded="false" aria-haspopup="true"><span class="np-ini" aria-hidden="true"></span><span class="np-nom"><b></b><small>Texto, contraseña y salir</small></span><span aria-hidden="true">▴</span></button>');
+        const bt = $('#np-cuenta');
+        const pintar = () => { const n = ($('#user-name') && $('#user-name').textContent || '').trim(), r = ($('#user-rol') && $('#user-rol').textContent || '').trim();
+          const ini = n.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join('') || '?';
+          bt.querySelector('.np-ini').textContent = ini; bt.querySelector('.np-nom b').textContent = n || r || 'Mi cuenta'; };
+        pintar(); ['#user-name', '#user-rol'].forEach(id => { const el = $(id); if (el) new MutationObserver(pintar).observe(el, { childList: true, characterData: true, subtree: true }); });
+        const cerrar = () => { user.classList.remove('np-pop'); bt.setAttribute('aria-expanded', 'false'); };
+        bt.addEventListener('click', ev => { ev.stopPropagation(); const ab = !user.classList.contains('np-pop'); user.classList.toggle('np-pop', ab); bt.setAttribute('aria-expanded', String(ab)); });
+        document.addEventListener('click', ev => { if (user.classList.contains('np-pop') && !user.contains(ev.target) && ev.target !== bt) cerrar(); });
+        document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && user.classList.contains('np-pop')) cerrar(); });
+        user.addEventListener('click', ev => { if (ev.target.closest('#cambiar-pass,#logout')) cerrar(); });
+      }
+    }
+    montar();
+  } catch (e) { /* si algo falla, la barra queda como en la v165 */ }
 })();
 // ---------- FIN BLOQUE ENTORNOSEGURO (coordinación + guía) ----------
 
