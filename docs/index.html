@@ -126,6 +126,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 
 html, body { max-width: 100%; overflow-x: hidden; }
 @supports (overflow: clip) { html, body { overflow-x: clip; } } /* v167: «clip» no rompe la barra lateral fija al desplazarse */
+@media (min-width: 861px) { .app { grid-template-columns: 240px minmax(0, 1fr); } .sidebar { min-width: 0; } #np-qh { overflow: hidden; } } /* v171: el contenido ancho ya no empuja ni corta la barra */
 dialog { max-height: calc(100dvh - 32px); overflow-y: auto; }
 @media (max-width: 860px) {
   .app { grid-template-columns: minmax(0, 1fr); align-content: start; }
@@ -7253,7 +7254,7 @@ function agChipHero() {
   pintarHeroClub = function () { const r = base.apply(this, arguments); try { agChipHero(); } catch (e) {} return r; };
 })();
 // v99: versión visible debajo del logo (Index y servidor): con una captura se sabe qué está cargado en cada instalación
-const ES_VERSION = 'v170';
+const ES_VERSION = 'v171';
 async function pintarVersion() {
   const br = $('.sidebar .brand'); if (!br) return;
   let v = $('#es-version'); if (!v) { v = document.createElement('div'); v.id = 'es-version'; br.after(v); }
@@ -9434,6 +9435,9 @@ async function abrirLiquidacionAgente() {
     async v => { const html = htmlLiquidacionAgente(d.prestador || {}, v); if (v.formato === 'word') descargar('\ufeff' + html, 'application/msword', nombreInf('liquidacion-agente-' + (v.nombre || 'modelo'))); else abrirInforme(html); });
   const fl = $('#modal-form .fields'); if (fl) fl.insertAdjacentHTML('afterend', '<p class="nota">Comisiones brutas sobre lo cobrado sin IVA. Retención general del 15 % (7 % si acredita ser profesional de nuevo inicio). Presentas el modelo 111 cada trimestre y el 190 en enero. Confírmalo con tu gestoría.</p>');
 }
+// v171: la página nunca se desplaza en horizontal (evita que la barra lateral quede cortada por la izquierda)
+(function () { try { let f = 0; addEventListener('scroll', () => { if (window.scrollX && !f) { f = requestAnimationFrame(() => { f = 0; if (window.scrollX) window.scrollTo(0, window.scrollY); }); } }, { passive: true });
+  const sb = document.querySelector('.sidebar'); if (sb) sb.addEventListener('scroll', () => { if (sb.scrollLeft) sb.scrollLeft = 0; }, { passive: true }); } catch (e) {} })();
 // ---------- FIN BLOQUE ENTORNOSEGURO (coordinación + guía) ----------
 
 </script>
