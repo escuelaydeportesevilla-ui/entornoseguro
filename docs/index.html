@@ -3535,6 +3535,13 @@ function guiaVisible(ambito) {
   return can(ambito);
 }
 
+// v172: «agente» significa dos cosas distintas; aviso en los buscadores (Guía y «¿Qué quieres hacer?»)
+function AVISO_AGENTE() {
+  const com = typeof esMaestra === 'function' && esMaestra();
+  return '<div class="card" style="border-left:6px solid #e0b84a;background:#fff8e6;color:#4a3800;line-height:1.55"><b>«Agente» tiene ' + (com ? 'dos significados' : 'un significado concreto') + ' en EntornoSeguro:</b><ul style="margin:6px 0 0">' +
+    '<li><b>Agente deportivo</b> (Protocolo Marco): toda persona que interviene con menores en la entidad: entrenadores, monitores, directivos, voluntarios, árbitros, personal externo. Se registran en <b>Cumplimiento › Agentes deportivos</b>.</li>' +
+    (com ? '<li><b>Agente colaborador</b> (comercial de Escuela &amp; Deporte): capta clubes o les presta el servicio y cobra comisión. Se gestiona en <b>Mis clubes › Agentes colaboradores</b> y su contrato en <b>Documentación</b>.</li>' : '') + '</ul></div>';
+}
 function pintarGuia() {
   const v = $('#view-guia'); if (!v) return;
   const crudo = (($('#guia-q') || {}).value || '').trim();
@@ -3567,6 +3574,7 @@ function pintarGuia() {
     const marca = pr => { const n = norm(pr); let out = '', i = 0; n.replace(re, (m, g, pos) => { out += esc(pr.slice(i, pos)) + '<mark>' + esc(pr.slice(pos, pos + m.length)) + '</mark>'; i = pos + m.length; return m; }); return out + esc(pr.slice(i)); };
     const bloque = (xs, tit, abrir) => xs.length ? `<div class="card guia-tema"><h3>${tit}</h3>` + xs.map((x, k) => itemHtml(x.p, abrir && k < 3, marca).replace('<summary>', `<summary><small class="muted">${x.ico} ${esc(x.tema)} · </small>`)).join('') + '</div>' : '';
     html = bloque(titulo, '🎯 La pregunta habla de «' + esc(crudo) + '»', true) + bloque(texto, '📄 Lo mencionan en la respuesta', false);
+    if (q.some(w => w.startsWith('agent'))) html = AVISO_AGENTE() + html;
     total = titulo.length + texto.length;
     $('#guia-count').textContent = !total ? '' : titulo.length + (titulo.length === 1 ? ' pregunta trata' : ' preguntas tratan') + ' de «' + crudo + '»' + (texto.length ? ' · ' + texto.length + ' más lo mencionan en la respuesta (cerradas)' : '');
   }
@@ -9373,7 +9381,8 @@ GUIA.forEach(t => { if (t[1] === 'Incidencias y comunicaciones') t[2].push(['¿D
       res = qs.length ? todo.filter(x => { const k = norm(x.t + ' ' + x.k); return qs.every(w => k.includes(w)); }).slice(0, 9) : todo.filter(x => !/^Ir a /.test(x.t) && !/^Plantilla/.test(x.t)).slice(0, 9);
       if (sel >= res.length) sel = 0;
       pal.querySelector('.np-tit').textContent = qs.length ? 'Resultados' : 'Algunas acciones · escribe para buscar';
-      pal.querySelector('.np-lista').innerHTML = '<div class="np-tit">' + (qs.length ? 'Resultados' : 'Algunas acciones · escribe para buscar') + '</div>' +
+      const avisoAg = qs.some(w => w.startsWith('agent')) ? '<p style="margin:4px 12px 8px;padding:8px 10px;border-radius:8px;background:#fff8e6;color:#4a3800;font-size:.82rem;line-height:1.45"><b>Ojo:</b> «agente deportivo» = persona que interviene con menores (Protocolo Marco).' + (typeof esMaestra === 'function' && esMaestra() ? ' «Agente colaborador» = comercial de Escuela &amp; Deporte.' : '') + '</p>' : '';
+    pal.querySelector('.np-lista').innerHTML = avisoAg + '<div class="np-tit">' + (qs.length ? 'Resultados' : 'Algunas acciones · escribe para buscar') + '</div>' +
         (res.length ? res.map((r, i) => '<button type="button" class="np-r' + (i === sel ? ' np-sel' : '') + '" data-i="' + i + '"><b>' + esc(r.t) + '</b><small>' + esc(r.sub) + '</small></button>').join('')
           : '<p style="margin:10px 12px;font-size:.9rem;color:#4a5b6b">No encuentro esa acción. Prueba con otra palabra o abre la Guía de uso.</p>');
     }
