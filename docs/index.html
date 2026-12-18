@@ -7253,7 +7253,7 @@ function agChipHero() {
   pintarHeroClub = function () { const r = base.apply(this, arguments); try { agChipHero(); } catch (e) {} return r; };
 })();
 // v99: versión visible debajo del logo (Index y servidor): con una captura se sabe qué está cargado en cada instalación
-const ES_VERSION = 'v168';
+const ES_VERSION = 'v169';
 async function pintarVersion() {
   const br = $('.sidebar .brand'); if (!br) return;
   let v = $('#es-version'); if (!v) { v = document.createElement('div'); v.id = 'es-version'; br.after(v); }
@@ -9305,13 +9305,18 @@ GUIA.forEach(t => { if (t[1] === 'Incidencias y comunicaciones') t[2].push(['¿D
       '#np-pal .np-r.np-sel,#np-pal .np-r:hover{background:#eef6f8}' +
       '#np-pal .np-pie{display:flex;gap:14px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid #dde5ea;font-size:.75rem;color:#4a5b6b}' +
       '#np-pal .np-tit{font:800 .7rem Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a5b6b;padding:6px 12px}' +
-      '.np-senal{outline:3px solid var(--brand-2) !important;outline-offset:3px;animation:npSenal 1s ease-out 3}' +
-      '@keyframes npSenal{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand-2) 55%,transparent)}to{box-shadow:0 0 0 12px transparent}}' +
+      '.np-senal{position:relative;z-index:5;outline:4px solid #ff8a00 !important;outline-offset:4px;background-color:#fff3cd !important;animation:npSenal 1s ease-in-out 5}' +
+      '@keyframes npSenal{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,138,0,.75),0 0 0 0 rgba(13,129,143,.6);outline-color:#ff8a00}' +
+      '35%{transform:scale(1.08);outline-color:#e5007e}50%{box-shadow:0 0 0 14px rgba(255,138,0,.25),0 0 0 26px rgba(13,129,143,.15)}' +
+      '100%{transform:scale(1);box-shadow:0 0 0 24px rgba(255,138,0,0),0 0 0 40px rgba(13,129,143,0);outline-color:#ff8a00}}' +
+      '#np-aqui{position:absolute;z-index:96;pointer-events:none;background:#e5007e;color:#fff;font:800 .85rem Inter,system-ui,sans-serif;padding:6px 12px;border-radius:99px;box-shadow:0 6px 16px rgba(0,0,0,.25);white-space:nowrap;animation:npAqui .5s ease-in-out 10 alternate}' +
+      '#np-aqui::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#e5007e}' +
+      '@keyframes npAqui{from{transform:translateY(0)}to{transform:translateY(-8px)}}' +
       '#app main{position:relative}#np-fbtn{position:absolute;top:14px;right:32px;z-index:2;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 12px;font:600 .78rem Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer;min-height:0}' +
       '#np-fbtn[aria-pressed="true"]{background:#fff3cd;border-color:#e0b84a;color:#5c4400}' +
       '#np-fcard{max-width:860px;background:#fff8e6;border:1px solid #f0d58c;border-radius:12px;padding:12px 16px;margin:0 0 16px;font-size:.9rem;color:#4a3800;line-height:1.55}' +
       '@media (max-width:860px){#np-fbtn{position:static;margin:0 0 10px}}' +
-      '@media (prefers-reduced-motion:reduce){.np-senal{animation:none}}';
+      '@media (prefers-reduced-motion:reduce){.np-senal,#np-aqui{animation:none}}';
     const st = document.createElement('style'); st.id = 'np3-css'; st.textContent = css; document.head.appendChild(st);
     const limpio = el => (el.querySelector('.l-long') || el).textContent.replace(/·\s*\d+\s*$/, '').replace(/^[^\p{L}]+/u, '').replace(/\s+\d+\s*$/, '').trim();
     const navBtn = v => $('#menu-principal button[data-view="' + v + '"]');
@@ -9328,7 +9333,11 @@ GUIA.forEach(t => { if (t[1] === 'Incidencias y comunicaciones') t[2].push(['¿D
       if (!b.classList.contains('active')) b.click();
       if (!sel) return;
       let n = 0; const intenta = () => { const el = buscarEl(sel); if (el) { el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-        el.classList.add('np-senal'); setTimeout(() => el.classList.remove('np-senal'), 3200); } else if (n++ < 12) setTimeout(intenta, 250); };
+        el.classList.add('np-senal'); setTimeout(() => el.classList.remove('np-senal'), 5200);
+        const viejo = $('#np-aqui'); if (viejo) viejo.remove();
+        setTimeout(() => { const r = el.getBoundingClientRect(); document.body.insertAdjacentHTML('beforeend', '<div id="np-aqui" aria-hidden="true">👇 Aquí</div>');
+          const tag = $('#np-aqui'); tag.style.left = Math.max(8, r.left + window.scrollX + r.width / 2 - tag.offsetWidth / 2) + 'px'; tag.style.top = Math.max(8, r.top + window.scrollY - tag.offsetHeight - 16) + 'px';
+          setTimeout(() => tag.remove(), 5000); }, 450); } else if (n++ < 12) setTimeout(intenta, 250); };
       setTimeout(intenta, 250);
     }
     function lista() {
