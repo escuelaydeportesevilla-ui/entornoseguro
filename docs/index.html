@@ -3607,7 +3607,7 @@ function htmlGuia() {
   boton.onclick = () => { show('guia'); pintarGuia(); };
   const adm = [...nav.querySelectorAll('.nav-grupo')].find(g => /Administraci/.test(g.textContent));
   nav.insertBefore(grupo, adm || null); nav.insertBefore(boton, adm || null);
-  $('#guia-q').oninput = pintarGuia;
+  $('#guia-q').oninput = () => pintarGuia(); // v172: llama a la versión completa (con la información reservada y los botones)
   $('#guia-pdf').onclick = () => abrirInforme(htmlGuia());
 })();
 
@@ -7271,7 +7271,7 @@ function agChipHero() {
   pintarHeroClub = function () { const r = base.apply(this, arguments); try { agChipHero(); } catch (e) {} return r; };
 })();
 // v99: versión visible debajo del logo (Index y servidor): con una captura se sabe qué está cargado en cada instalación
-const ES_VERSION = 'v171';
+const ES_VERSION = 'v172';
 async function pintarVersion() {
   const br = $('.sidebar .brand'); if (!br) return;
   let v = $('#es-version'); if (!v) { v = document.createElement('div'); v.id = 'es-version'; br.after(v); }
