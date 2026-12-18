@@ -3538,22 +3538,40 @@ function guiaVisible(ambito) {
 
 function pintarGuia() {
   const v = $('#view-guia'); if (!v) return;
-  const q = norm(($('#guia-q') || {}).value || '').split(/\s+/).filter(Boolean);
-  let total = 0;
-  const html = GUIA.map(([ico, tema, preguntas, dest]) => {
-    const items = preguntas.filter(p => guiaVisible(p[2]))
-      .filter(p => q.every(w => norm(tema + ' ' + p[0] + ' ' + p[1].replace(/<[^>]+>/g, ' ')).includes(w)));
-    if (!items.length) return '';
-    total += items.length;
-    return `<div class="card guia-tema${dest ? ' guia-destacada' : ''}"><h3>${ico} ${esc(tema)}${dest ? ' <span class="guia-badge">Imprescindible</span>' : ''}</h3>` + items.map(([pr, resp, amb, ir], k) => {
-      const destino = ir && $(`nav button[data-view="${ir}"]`);
-      const nombre = destino ? (destino.querySelector('.l-long') || destino).textContent.replace(/\d+$/, '').trim() : '';
-      return `<details class="guia-item"${q.length || (dest && k === 0) ? ' open' : ''}><summary>${esc(pr)}</summary><div class="md">${resp}` +
-        (destino ? `<p><button type="button" class="link" data-guia-ir="${esc(ir)}">Ir a ${esc(nombre)} →</button></p>` : '') + '</div></details>';
-    }).join('') + '</div>';
-  }).join('');
-  $('#guia-lista').innerHTML = html || '<p class="empty">No hay preguntas con esas palabras.</p>';
-  $('#guia-count').textContent = total + (total === 1 ? ' pregunta' : ' preguntas');
+  const crudo = (($('#guia-q') || {}).value || '').trim();
+  // v171: sin «s» final para que «agente» encuentre «agentes» y al revés
+  const q = norm(crudo).split(/\s+/).filter(Boolean).map(w => w.length > 4 ? w.replace(/(es|s)$/, '') : w);
+  const itemHtml = ([pr, resp, amb, ir], abierto, marca) => {
+    const destino = ir && $(`nav button[data-view="${ir}"]`);
+    const nombre = destino ? (destino.querySelector('.l-long') || destino).textContent.replace(/\d+$/, '').trim() : '';
+    return `<details class="guia-item"${abierto ? ' open' : ''}><summary>${marca ? marca(pr) : esc(pr)}</summary><div class="md">${resp}` +
+      (destino ? `<p><button type="button" class="link" data-guia-ir="${esc(ir)}">Ir a ${esc(nombre)} →</button></p>` : '') + '</div></details>';
+  };
+  let total = 0, html = '';
+  if (!q.length) {
+    html = GUIA.map(([ico, tema, preguntas, dest]) => {
+      const items = preguntas.filter(p => guiaVisible(p[2])); if (!items.length) return '';
+      total += items.length;
+      return `<div class="card guia-tema${dest ? ' guia-destacada' : ''}"><h3>${ico} ${esc(tema)}${dest ? ' <span class="guia-badge">Imprescindible</span>' : ''}</h3>` + items.map((p, k) => itemHtml(p, dest && k === 0)).join('') + '</div>';
+    }).join('');
+    $('#guia-count').textContent = total + (total === 1 ? ' pregunta' : ' preguntas');
+  } else {
+    const titulo = [], texto = [];
+    GUIA.forEach(([ico, tema, preguntas]) => preguntas.filter(p => guiaVisible(p[2])).forEach(p => {
+      const t = norm(p[0]), cuerpo = norm(tema + ' ' + p[0] + ' ' + p[1].replace(/<[^>]+>/g, ' '));
+      if (!q.every(w => cuerpo.includes(w))) return;
+      const enTit = q.filter(w => t.includes(w)).length;
+      (enTit === q.length ? titulo : texto).push({ p, tema, ico, sc: enTit * 10 - t.length / 100 });
+    }));
+    titulo.sort((x, y) => y.sc - x.sc); texto.sort((x, y) => y.sc - x.sc);
+    const re = new RegExp('(' + q.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+    const marca = pr => { const n = norm(pr); let out = '', i = 0; n.replace(re, (m, g, pos) => { out += esc(pr.slice(i, pos)) + '<mark>' + esc(pr.slice(pos, pos + m.length)) + '</mark>'; i = pos + m.length; return m; }); return out + esc(pr.slice(i)); };
+    const bloque = (xs, tit, abrir) => xs.length ? `<div class="card guia-tema"><h3>${tit}</h3>` + xs.map((x, k) => itemHtml(x.p, abrir && k < 3, marca).replace('<summary>', `<summary><small class="muted">${x.ico} ${esc(x.tema)} · </small>`)).join('') + '</div>' : '';
+    html = bloque(titulo, '🎯 La pregunta habla de «' + esc(crudo) + '»', true) + bloque(texto, '📄 Lo mencionan en la respuesta', false);
+    total = titulo.length + texto.length;
+    $('#guia-count').textContent = !total ? '' : titulo.length + (titulo.length === 1 ? ' pregunta trata' : ' preguntas tratan') + ' de «' + crudo + '»' + (texto.length ? ' · ' + texto.length + ' más lo mencionan en la respuesta (cerradas)' : '');
+  }
+  $('#guia-lista').innerHTML = html || '<p class="empty">No hay preguntas con esas palabras. Prueba con otra palabra o pulsa «¿Qué quieres hacer?».</p>';
   $$('[data-guia-ir]').forEach(b => b.onclick = () => show(b.dataset.guiaIr));
 }
 
