@@ -7253,7 +7253,7 @@ function agChipHero() {
   pintarHeroClub = function () { const r = base.apply(this, arguments); try { agChipHero(); } catch (e) {} return r; };
 })();
 // v99: versión visible debajo del logo (Index y servidor): con una captura se sabe qué está cargado en cada instalación
-const ES_VERSION = 'v167';
+const ES_VERSION = 'v168';
 async function pintarVersion() {
   const br = $('.sidebar .brand'); if (!br) return;
   let v = $('#es-version'); if (!v) { v = document.createElement('div'); v.id = 'es-version'; br.after(v); }
@@ -9228,6 +9228,163 @@ GUIA.forEach(t => { if (t[1] === 'Incidencias y comunicaciones') t[2].push(['¿D
     }
     montar();
   } catch (e) { /* si algo falla, la barra queda como en la v165 */ }
+})();
+// v168: buscador «¿Qué quieres hacer?» (Ctrl K) y Modo formación. Solo lleva a la pantalla y señala el botón:
+// nunca lo pulsa por ti. Respeta permisos (solo muestra lo que el menú de cada perfil deja ver).
+(function () {
+  try {
+    const ACC = [
+      ['Nueva entidad deportiva', 'entidades', '#nueva-entidad', 'alta club asociacion'],
+      ['Revisar un documento con IA', 'matriz', '#matriz-ia', 'comprobar protocolo anexo'],
+      ['Registrar declaración responsable', 'matriz', '#matriz-decl', 'anexo declaracion'],
+      ['Registrar documentación recibida', 'matriz', '#matriz-doc', 'documentos entregados'],
+      ['Generar requerimiento a una entidad', 'matriz', '#matriz-req', 'reclamar pedir documentacion falta'],
+      ['Añadir un riesgo', 'riesgos', '#nuevo-riesgo', 'analisis vestuarios viajes'],
+      ['Proponer riesgos y medidas con IA', 'riesgos', '#riesgos-ia', 'analisis prevencion'],
+      ['Añadir agente deportivo (entrenador, monitor…)', 'agentes', '#nuevo-agente', 'certificado negativo delitos sexuales voluntario'],
+      ['Registrar autorización de un grupo', 'autorizaciones', '#nueva-aut', 'imagenes fotos desplazamiento familias'],
+      ['Registrar una formación', 'formacion', '#nueva-formacion', 'curso certificado'],
+      ['Curso con varios asistentes', 'formacion', '#formacion-lote', 'formacion lote grupo'],
+      ['Recalcular alertas', 'alertas', '#regenerar', 'avisos'],
+      ['Registrar una comunicación o incidencia', 'incidencias', '#nuevo-caso', 'caso sospecha denuncia violencia'],
+      ['Nueva encuesta anónima a menores', 'encuestas', '#nueva-encuesta', 'participacion opinion'],
+      ['Consultar al Asistente IA', 'asistente', '', 'pregunta borrador'],
+      ['Crear contenido para redes sociales', 'contenidos', '', 'instagram carrusel campaña'],
+      ['Informe de una entidad', 'informes', '#inf-ent-pdf', 'pdf word cumplimiento'],
+      ['Informe municipal o trimestral', 'informes', '#inf-mun-pdf', 'pdf word'],
+      ['Memoria anual', 'informes', '#mem-pdf', 'pdf word'],
+      ['Añadir a la biblioteca', 'biblioteca', '#nuevo-bib', 'documento enlace normativa guia'],
+      ['Nuevo club', 'clubes', '#nuevo-club', 'alta cliente'],
+      ['Dar de alta un agente colaborador', 'clubes', 'txt:Nuevo agente', 'comercial captar'],
+      ['Contrato de servicios', 'documentacion', '#btn-cs-modelo', 'club ayuntamiento precio presupuesto'],
+      ['Contrato con un agente colaborador', 'documentacion', '#btn-ca-modelo', 'comision'],
+      ['Contrato de encargo del tratamiento', 'documentacion', 'txt:Contrato de encargo', 'proteccion de datos rgpd'],
+      ['Nuevo ayuntamiento', 'instancias', '#nueva-instancia', 'cliente licencia'],
+      ['Nuevo usuario', 'usuarios', '#nuevo-usuario', 'acceso contraseña rol'],
+      ['Descargar mis datos en Excel', 'misdatos', '#exportar-datos', 'exportar'],
+      ['Descargar la guía en PDF', 'guia', '#guia-pdf', 'ayuda manual dossier']];
+    const FORM = {
+      panel: ['ver de un vistazo cómo va la implantación del sistema de protección en las entidades.', 'consultar los indicadores y entrar en cada apartado.'],
+      alertas: ['avisos preventivos: documentación caducada, formación pendiente y revisiones próximas.', 'revisar cada aviso y pulsar Recalcular después de registrar cambios.'],
+      espacio: ['tu agenda: tareas, plazos y recordatorios.', 'ver lo pendiente y marcar lo hecho.'],
+      entidades: ['la ficha de cada entidad deportiva que trabaja con menores.', 'dar de alta una entidad, ver su Delegado/a de Protección y abrir su ficha.'],
+      matriz: ['comprobar qué requisitos del Protocolo Marco tiene cada entidad y qué le falta. No valora a personas ni entidades.', 'revisar un documento con IA, registrar la declaración responsable o la documentación recibida y generar un requerimiento.'],
+      riesgos: ['el análisis de riesgos de la entidad: vestuarios, desplazamientos, entornos digitales…', 'añadir riesgos, proponer medidas con IA y fijar responsable y fecha de revisión.'],
+      agentes: ['el registro de quienes intervienen con menores: entrenadores, monitores, voluntarios…', 'añadir personas y controlar certificado negativo, formación y código de conducta.'],
+      formacion: ['el control de la formación de los agentes deportivos.', 'registrar una formación individual o un curso con varios asistentes.'],
+      autorizaciones: ['las autorizaciones de las familias por grupo (imágenes, desplazamientos…), sin datos de menores.', 'añadir un registro por grupo y actividad.'],
+      incidencias: ['el registro de comunicaciones y el seguimiento de cada caso, con todo anotado.', 'registrar una comunicación, anotar actuaciones y derivaciones, y cerrar el caso.'],
+      caso: ['el seguimiento de un caso concreto.', 'anotar actuaciones, derivaciones y el cierre.'],
+      encuestas: ['encuestas anónimas a menores sobre cómo se sienten en la actividad.', 'crear una encuesta y ver los resultados agregados.'],
+      asistente: ['un asistente con IA especializado en la LOPIVI y el Protocolo Marco. Lo que propone lo revisa siempre una persona.', 'preparar consultas, borradores y comunicaciones.'],
+      plantillas: ['los modelos de documentos del Protocolo Marco, adaptados a cada entidad.', 'elegir entidad y plantilla y generar el documento (designación, código de conducta, flujograma…).'],
+      contenidos: ['el generador de contenidos de sensibilización para redes sociales.', 'preparar carruseles, stories y mensajes para familias.'],
+      documentos: ['los documentos guardados.', 'abrirlos, editarlos y descargarlos en Word o PDF.'],
+      doc: ['un documento guardado.', 'editarlo, copiarlo y descargarlo en Word, PDF o texto.'],
+      biblioteca: ['normativa, guías y materiales de referencia.', 'consultar documentos o añadir uno nuevo o un enlace.'],
+      informes: ['los informes de entidad, municipales y la memoria anual.', 'generarlos en PDF o Word y pedir una valoración con IA.'],
+      clubes: ['los clubes a los que prestas el servicio y tus agentes colaboradores.', 'dar de alta un club, hacer su seguimiento, gestionarlo y asignar agentes.'],
+      agclubes: ['los clubes que te han asignado.', 'entrar en cada club y trabajar en su documentación.'],
+      instancias: ['los ayuntamientos clientes de la plataforma.', 'dar de alta un ayuntamiento y fijar su nivel de servicio.'],
+      usuarios: ['los usuarios con acceso a esta instalación.', 'crear usuarios, asignar su rol y darles una contraseña nueva.'],
+      documentacion: ['la documentación del servicio: contratos y encargo del tratamiento.', 'preparar el contrato de servicios, el de agentes y el de encargo del tratamiento.'],
+      misdatos: ['los datos de tu club guardados en la plataforma.', 'descargarlos en Excel y ver los documentos del servicio.'],
+      guia: ['la guía de uso de la aplicación y el dossier.', 'consultar las preguntas frecuentes y descargar la guía en PDF.'] };
+    const FKEY = 'es_modo_formacion';
+    const css = '#np-qh{display:flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600;width:100%;margin:0 0 8px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font:inherit;font-size:.9rem;color:var(--muted);cursor:pointer;text-align:left}' +
+      '#np-qh:hover{border-color:var(--brand-2)}#np-qh kbd{margin-left:auto;font:600 .7rem Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:var(--bg)}' +
+      'body.con-gestor #np-qh{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}' +
+      '@media (min-width:861px){#np-buscar{display:none !important}}@media (max-width:860px){#np-qh{display:none}}' +
+      '#np-pal{position:fixed;inset:0;z-index:95;background:rgba(11,48,87,.35);display:flex;justify-content:center;align-items:flex-start;padding:9vh 16px 16px}' +
+      '#np-pal .np-caja{width:min(640px,100%);background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(11,48,87,.3);overflow:hidden;color:#1b2a38}' +
+      '#np-pal .np-cab{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #dde5ea}' +
+      '#np-pal input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:1.05rem;padding:6px 0;background:none;color:#1b2a38}' +
+      '#np-pal .np-lista{max-height:60vh;overflow:auto;padding:6px}' +
+      '#np-pal .np-r{display:block;width:100%;border:0;background:none;text-align:left;padding:9px 12px;border-radius:10px;font:inherit;cursor:pointer;color:#1b2a38}' +
+      '#np-pal .np-r b{display:block;font-size:.95rem;color:var(--brand)}#np-pal .np-r small{color:#4a5b6b;font-size:.8rem}' +
+      '#np-pal .np-r.np-sel,#np-pal .np-r:hover{background:#eef6f8}' +
+      '#np-pal .np-pie{display:flex;gap:14px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid #dde5ea;font-size:.75rem;color:#4a5b6b}' +
+      '#np-pal .np-tit{font:800 .7rem Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a5b6b;padding:6px 12px}' +
+      '.np-senal{outline:3px solid var(--brand-2) !important;outline-offset:3px;animation:npSenal 1s ease-out 3}' +
+      '@keyframes npSenal{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand-2) 55%,transparent)}to{box-shadow:0 0 0 12px transparent}}' +
+      '#app main{position:relative}#np-fbtn{position:absolute;top:14px;right:32px;z-index:2;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 12px;font:600 .78rem Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer;min-height:0}' +
+      '#np-fbtn[aria-pressed="true"]{background:#fff3cd;border-color:#e0b84a;color:#5c4400}' +
+      '#np-fcard{max-width:860px;background:#fff8e6;border:1px solid #f0d58c;border-radius:12px;padding:12px 16px;margin:0 0 16px;font-size:.9rem;color:#4a3800;line-height:1.55}' +
+      '@media (max-width:860px){#np-fbtn{position:static;margin:0 0 10px}}' +
+      '@media (prefers-reduced-motion:reduce){.np-senal{animation:none}}';
+    const st = document.createElement('style'); st.id = 'np3-css'; st.textContent = css; document.head.appendChild(st);
+    const limpio = el => (el.querySelector('.l-long') || el).textContent.replace(/·\s*\d+\s*$/, '').replace(/^[^\p{L}]+/u, '').replace(/\s+\d+\s*$/, '').trim();
+    const navBtn = v => $('#menu-principal button[data-view="' + v + '"]');
+    const usable = b => !!b && b.style.display !== 'none' && !b.hidden;
+    const grupoDe = b => { let n = b.previousElementSibling; while (n && !n.classList.contains('nav-grupo')) n = n.previousElementSibling; return n ? limpio(n) : ''; };
+    const donde = b => { const g = grupoDe(b); return (g ? g + ' › ' : '') + limpio(b); };
+    function buscarEl(sel) {
+      if (!sel) return null;
+      if (sel.startsWith('txt:')) { const t = sel.slice(4); return [...document.querySelectorAll('main button, main h3, main a')].find(x => x.offsetParent && x.textContent.includes(t)) || null; }
+      const el = $(sel); return el && el.offsetParent ? el : null;
+    }
+    function ir(v, sel) {
+      const b = navBtn(v); if (!usable(b)) return;
+      if (!b.classList.contains('active')) b.click();
+      if (!sel) return;
+      let n = 0; const intenta = () => { const el = buscarEl(sel); if (el) { el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        el.classList.add('np-senal'); setTimeout(() => el.classList.remove('np-senal'), 3200); } else if (n++ < 12) setTimeout(intenta, 250); };
+      setTimeout(intenta, 250);
+    }
+    function lista() {
+      const out = [];
+      ACC.forEach(([t, v, sel, sin]) => { const b = navBtn(v); if (!usable(b)) return; out.push({ t, sub: donde(b) + (sel && !sel.startsWith('txt:') ? ' · se señala el botón' : ''), k: t + ' ' + sin + ' ' + donde(b), go: () => ir(v, sel) }); });
+      if (usable(navBtn('plantillas')) && typeof PLANTILLAS !== 'undefined') PLANTILLAS.forEach(p => out.push({ t: 'Plantilla: ' + p[1], sub: donde(navBtn('plantillas')) + ' · elige antes la entidad', k: 'plantilla documento modelo ' + p[1] + ' ' + (p[2] || ''), go: () => ir('plantillas', '[data-plant="' + p[0] + '"]') }));
+      $$('#menu-principal button[data-view]').forEach(b => { if (!usable(b)) return; out.push({ t: 'Ir a ' + limpio(b), sub: donde(b), k: 'ir pantalla ' + donde(b), go: () => ir(b.dataset.view, '') }); });
+      return out;
+    }
+    let pal = null, sel = 0, res = [];
+    function pintar(q) {
+      const qs = norm(q.trim()).split(/\s+/).filter(Boolean), todo = lista();
+      res = qs.length ? todo.filter(x => { const k = norm(x.t + ' ' + x.k); return qs.every(w => k.includes(w)); }).slice(0, 9) : todo.filter(x => !/^Ir a /.test(x.t) && !/^Plantilla/.test(x.t)).slice(0, 9);
+      if (sel >= res.length) sel = 0;
+      pal.querySelector('.np-tit').textContent = qs.length ? 'Resultados' : 'Algunas acciones · escribe para buscar';
+      pal.querySelector('.np-lista').innerHTML = '<div class="np-tit">' + (qs.length ? 'Resultados' : 'Algunas acciones · escribe para buscar') + '</div>' +
+        (res.length ? res.map((r, i) => '<button type="button" class="np-r' + (i === sel ? ' np-sel' : '') + '" data-i="' + i + '"><b>' + esc(r.t) + '</b><small>' + esc(r.sub) + '</small></button>').join('')
+          : '<p style="margin:10px 12px;font-size:.9rem;color:#4a5b6b">No encuentro esa acción. Prueba con otra palabra o abre la Guía de uso.</p>');
+    }
+    function cerrar() { if (pal) { pal.remove(); pal = null; } }
+    function abrir() {
+      if (pal) return; sel = 0;
+      document.body.insertAdjacentHTML('beforeend', '<div id="np-pal"><div class="np-caja" role="dialog" aria-modal="true" aria-label="¿Qué quieres hacer?"><div class="np-cab"><input type="search" placeholder="¿Qué quieres hacer? Ej.: requerimiento, contrato, incidencia…" aria-label="¿Qué quieres hacer?" autocomplete="off"><button type="button" class="btn ghost" data-cerrar>Esc</button></div><div class="np-tit" hidden></div><div class="np-lista"></div><div class="np-pie"><span>↑ ↓ moverse</span><span>Intro abrir</span><span>Esc cerrar</span><span>Te lleva a la pantalla y señala el botón; no hace nada por ti.</span></div></div></div>');
+      pal = $('#np-pal'); const inp = pal.querySelector('input');
+      const elegir = i => { const r = res[i]; if (!r) return; cerrar(); r.go(); };
+      inp.addEventListener('input', () => { sel = 0; pintar(inp.value); });
+      inp.addEventListener('keydown', ev => {
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); if (!res.length) return; sel = (sel + (ev.key === 'ArrowDown' ? 1 : res.length - 1)) % res.length; pintar(inp.value); const x = pal.querySelector('.np-sel'); if (x) x.scrollIntoView({ block: 'nearest' }); }
+        else if (ev.key === 'Enter') { ev.preventDefault(); elegir(sel); } });
+      pal.addEventListener('click', ev => { const r = ev.target.closest('.np-r'); if (r) return elegir(+r.dataset.i); if (ev.target === pal || ev.target.closest('[data-cerrar]')) cerrar(); });
+      pal.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.preventDefault(); cerrar(); } });
+      pintar(''); inp.focus();
+    }
+    document.addEventListener('keydown', ev => {
+      if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'k' || ev.key === 'K') && !$('#app').classList.contains('hidden')) { ev.preventDefault(); pal ? cerrar() : abrir(); } });
+    function formacion() {
+      const on = (() => { try { return localStorage.getItem(FKEY) === '1'; } catch (e) { return false; } })();
+      const bt = $('#np-fbtn'); if (bt && bt.getAttribute('aria-pressed') !== String(on)) bt.setAttribute('aria-pressed', String(on));
+      const b = $('#menu-principal button.active'), v = b && b.dataset.view, f = FORM[v];
+      let card = $('#np-fcard');
+      if (!on || !b) { if (card) card.remove(); return; }
+      const h = '<b>Modo formación · ' + esc(limpio(b)) + '</b><br>' + (f ? 'Para qué sirve: ' + esc(f[0]) + '<br>Desde aquí puedes: ' + esc(f[1]) : 'Pantalla de ' + esc(limpio(b)) + '.') +
+        '<br><small>Para buscar cualquier acción: pulsa «¿Qué quieres hacer?» o Ctrl K.</small>';
+      if (!card) { const r = $('#np-ruta'); (r || $('#app main').firstChild).insertAdjacentHTML(r ? 'afterend' : 'beforebegin', '<div id="np-fcard"></div>'); card = $('#np-fcard'); }
+      if (card.innerHTML !== h) card.innerHTML = h;
+    }
+    function montar() {
+      const nav = $('#menu-principal'), main = $('#app main'); if (!nav || !main) return setTimeout(montar, 400);
+      if (!$('#np-qh')) { nav.insertAdjacentHTML('beforebegin', '<button type="button" id="np-qh" aria-haspopup="dialog" aria-keyshortcuts="Control+K">¿Qué quieres hacer?<kbd>Ctrl K</kbd></button>'); $('#np-qh').addEventListener('click', abrir); }
+      if (!$('#np-fbtn')) { main.insertAdjacentHTML('afterbegin', '<button type="button" id="np-fbtn" aria-pressed="false" title="Explica cada pantalla: para qué sirve y qué se puede hacer">🎓 Modo formación</button>');
+        $('#np-fbtn').addEventListener('click', () => { try { localStorage.setItem(FKEY, localStorage.getItem(FKEY) === '1' ? '0' : '1'); } catch (e) {} formacion(); }); }
+      let t = null; new MutationObserver(() => { if (!t) t = setTimeout(() => { t = null; formacion(); }, 60); }).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      formacion(); setTimeout(formacion, 800);
+    }
+    montar();
+  } catch (e) { /* si algo falla, la app sigue como en la v167 */ }
 })();
 // ---------- FIN BLOQUE ENTORNOSEGURO (coordinación + guía) ----------
 
