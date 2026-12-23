@@ -7279,7 +7279,7 @@ function agChipHero() {
   pintarHeroClub = function () { const r = base.apply(this, arguments); try { agChipHero(); } catch (e) {} return r; };
 })();
 // v99: versión visible debajo del logo (Index y servidor): con una captura se sabe qué está cargado en cada instalación
-const ES_VERSION = 'v173';
+const ES_VERSION = 'v174';
 async function pintarVersion() {
   const br = $('.sidebar .brand'); if (!br) return;
   let v = $('#es-version'); if (!v) { v = document.createElement('div'); v.id = 'es-version'; br.after(v); }
@@ -7509,7 +7509,7 @@ function htmlContratoServicios(p, e, c) {
     ...(mant ? [['Mantenimiento anual', csEuros(mant) + ' por temporada']] : []),
     ...(nSes ? [['Formación de refuerzo', nSes + ' × ' + csEuros(CS_FORM) + ' = ' + csEuros(form)]] : []),
     ...(dto ? [['Descuento', dto + ' % (solo durante el periodo de este contrato)']] : []),
-    ['Importe total', '<b>' + csEuros(neto) + '</b>'],
+    ['Base imponible (total sin IVA)', '<b>' + csEuros(neto) + '</b>'],
     ['Renovación', hayMant ? 'Mantenimiento anual: ' + csEuros(csMantClub(c)) + ' por temporada, renovable por acuerdo escrito y con las tarifas vigentes' : 'No hay cuota de renovación: la implantación es un pago único. El mantenimiento anual (' + csEuros(csMantClub(c)) + ' por temporada) puede contratarse aparte.']];
   let b = `<p>En ${campo(p.localidad, 'LOCALIDAD')}, a ${esc(hoy)}.</p><h3 class="centro">REUNIDOS</h3>
   <p>De una parte, ${campo(ayto ? '' : e.presidencia, 'NOMBRE Y APELLIDOS')}, con DNI <span class="campo">[DNI]</span>, en nombre y representación de ${CLI}, con CIF ${campo(e.cif, 'CIF')} y domicilio en ${campo(e.domicilio, 'DOMICILIO')}, en su condición de ${campo(ayto ? '' : e.presidencia ? 'Presidente/a' : '', 'CARGO')}, en adelante el CLIENTE.</p>
@@ -7523,7 +7523,11 @@ function htmlContratoServicios(p, e, c) {
   cl('Servicios no incluidos') + lista(noIncl) +
   cl('Duración') + pj('El contrato estará vigente desde el ' + (csFecha(c.inicio) || '[FECHA DE INICIO]') + ' hasta el ' + (csFecha(c.fin) || '[FECHA DE FIN]') + '. ' + (ayto ? 'Podrá renovarse por años sucesivos por acuerdo expreso y por escrito de ambas partes, con las tarifas vigentes en ese momento.' : (soloMant ? '' : 'La implantación se presta una sola vez. ') + (hayMant ? 'El mantenimiento anual podrá renovarse por temporadas sucesivas por acuerdo expreso y por escrito de ambas partes, con las tarifas vigentes en ese momento.' : ''))) +
   cl('Precio y forma de pago') + tablaKV(precio.concat([
-    ['Impuestos', '<span class="campo">[IVA aplicable según el régimen fiscal del PRESTADOR]</span>'],
+    // v174: el PRESTADOR es profesional autónomo (epígrafe profesional): IVA 21 % y retención de IRPF que practica el CLIENTE
+    ...(() => { const base = ayto ? Math.round((imp * (100 - dto) / 100 + impCl + impl) * 100) / 100 : neto;
+      const ret = ['15', '7', '0'].indexOf(String(c.retencion)) >= 0 ? Number(c.retencion) : 15, iva = Math.round(base * 21) / 100, rIrpf = Math.round(base * ret) / 100;
+      return (ayto ? [['Base imponible (total sin IVA)', '<b>' + csEuros(base) + '</b>']] : []).concat([['IVA (21 %)', csEuros(iva)], ['Total factura', csEuros(Math.round((base + iva) * 100) / 100)]]).concat(ret ? [['Retención de IRPF (' + ret + ' %)', '− ' + csEuros(rIrpf) + '. La practica el CLIENTE sobre la base y la ingresa en la Agencia Tributaria (modelo 111), por ser el PRESTADOR profesional autónomo.']] : [])
+        .concat([['Líquido a pagar al PRESTADOR', '<b>' + csEuros(Math.round((base + iva - rIrpf) * 100) / 100) + '</b>']]); })(),
     ['Forma de pago', 'Transferencia bancaria en los quince días siguientes a la emisión de la factura, a la cuenta <span class="campo">[IBAN]</span>.']])) +
   (ayto ? pj('Cuando el CLIENTE sea una administración pública, este documento recoge las condiciones del servicio y acompaña a la oferta; la contratación se tramitará conforme a la Ley 9/2017, de Contratos del Sector Público, y prevalecerá lo que disponga la resolución de adjudicación.') : '') +
   cl('Obligaciones del PRESTADOR') + lista(ayto ? ['Mantener la aplicación disponible y actualizada, salvo interrupciones por mantenimiento o por causas ajenas al PRESTADOR, que procurará reducir al mínimo.', 'Prestar los servicios incluidos con diligencia profesional y en los plazos indicados.', 'Guardar confidencialidad sobre la información del CLIENTE, también tras la finalización del contrato.', 'Cumplir el contrato de encargo del tratamiento que las partes firman junto a este.']
@@ -7554,8 +7558,9 @@ async function abrirContratoServicios(club) {
     ['nivel', 'Ayuntamientos: nivel de servicio', [['Autogestión', 'Autogestión (licencia)'], ['Acompañado', 'Acompañado (+1.200 €/año)'], ['Gestionado', 'Gestionado (+3.000 €/año)']]],
     ['clubes', 'Ayuntamientos: nº de clubes de nivel Básico en los que implantamos (opcional; 240 €/club, mínimo 5; Medio y Multisección, presupuesto aparte)', 'number'], ['implantacion', 'Ayuntamientos: implantación y formación, pago único (€)', 'number'],
     ['descuento', 'Descuento (opcional)', [['0', 'Sin descuento'], ['10', '10 %'], ['20', '20 %'], ['50', '50 %'], ['100', '100 % (bonificado)']]],
+    ['retencion', 'Retención de IRPF que practica el cliente', [['15', '15 % (general)'], ['7', '7 % (profesional de nuevo inicio)'], ['0', 'Sin retención (cliente particular)']]],
     ['inicio', 'Fecha de inicio', 'date', true], ['fin', 'Fecha de fin', 'date', true], ['formato', 'Formato', [['pdf', 'PDF (ver e imprimir)'], ['word', 'Word (para retocar)']]]],
-    { servicio: serv, nivel_club: 'Básico', secciones: '', importe: CS_TARIFA[serv][0], mant: 'NO', sesiones: 0, nivel: 'Autogestión', clubes: '', implantacion: 0, descuento: '0',
+    { servicio: serv, nivel_club: 'Básico', secciones: '', importe: CS_TARIFA[serv][0], mant: 'NO', sesiones: 0, nivel: 'Autogestión', clubes: '', implantacion: 0, descuento: '0', retencion: '15',
       inicio: new Date().toISOString().slice(0, 10), fin: temp + '-07-31', formato: 'pdf' },
     async v => {
       const html = htmlContratoServicios(d.prestador, d.entidad, v);
