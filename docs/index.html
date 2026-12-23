@@ -7279,7 +7279,7 @@ function agChipHero() {
   pintarHeroClub = function () { const r = base.apply(this, arguments); try { agChipHero(); } catch (e) {} return r; };
 })();
 // v99: versión visible debajo del logo (Index y servidor): con una captura se sabe qué está cargado en cada instalación
-const ES_VERSION = 'v175';
+const ES_VERSION = 'v176';
 async function pintarVersion() {
   const br = $('.sidebar .brand'); if (!br) return;
   let v = $('#es-version'); if (!v) { v = document.createElement('div'); v.id = 'es-version'; br.after(v); }
@@ -9291,6 +9291,8 @@ GUIA.forEach(t => { if (t[1] === 'Incidencias y comunicaciones') t[2].push(['¿D
       ['Dar de alta un agente colaborador', 'clubes', 'txt:Nuevo agente', 'comercial captar'],
       ['Contrato de servicios', 'documentacion', '#btn-cs-modelo', 'club ayuntamiento precio presupuesto'],
       ['Contrato con un agente colaborador', 'documentacion', '#btn-ca-modelo', 'comision'],
+      ['Hacer una factura a un club', 'documentacion', '#btn-factura', 'facturar cobrar iva'],
+      ['Hoja de liquidación de comisiones de un agente', 'documentacion', '#btn-ca-liq', 'pagar agente retencion irpf'],
       ['Contrato de encargo del tratamiento', 'documentacion', 'txt:Contrato de encargo', 'proteccion de datos rgpd'],
       ['Nuevo ayuntamiento', 'instancias', '#nueva-instancia', 'cliente licencia'],
       ['Nuevo usuario', 'usuarios', '#nuevo-usuario', 'acceso contraseña rol'],
@@ -9466,6 +9468,91 @@ async function abrirLiquidacionAgente() {
     async v => { const html = htmlLiquidacionAgente(d.prestador || {}, v); if (v.formato === 'word') descargar('\ufeff' + html, 'application/msword', nombreInf('liquidacion-agente-' + (v.nombre || 'modelo'))); else abrirInforme(html); });
   const fl = $('#modal-form .fields'); if (fl) fl.insertAdjacentHTML('afterend', '<p class="nota">Comisiones brutas sobre lo cobrado sin IVA. Retención del 15 % (7 % si acredita ser profesional de nuevo inicio): te protege, porque si no retienes, Hacienda puede reclamártela a ti. Presentas el modelo 111 cada trimestre y el 190 en enero.</p>');
 }
+// v176: factura y hoja de liquidación con el estilo de las infografías (PDF). Sin datos de menores.
+const ED_CSS = `@page{size:A4;margin:0}*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;color:#0B3057;background:#F8FBFB;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pg{width:210mm;min-height:297mm;padding:14mm 14mm 12mm;position:relative}h1{font-size:25pt;font-weight:800;letter-spacing:-.3px;line-height:1.05}.sub{color:#0D818F;font-weight:700;font-size:10.5pt;margin-top:3px}.grad{height:4px;border-radius:3px;background:linear-gradient(90deg,#12406E,#0D818F 55%,#38AF88);margin:8px 0 10px}.aviso{background:#FFF4E5;border:1px solid #F5C98B;border-radius:10px;padding:7px 11px;font-size:8.5pt;color:#7A4A00;margin-bottom:10px}.top{display:flex;gap:10px;margin-bottom:10px}.meta{display:flex;gap:8px;flex:1}.chip{flex:1;background:#fff;border:1px solid #D7E6EA;border-radius:10px;padding:6px 10px}.chip b{display:block;font-size:7.5pt;color:#0D818F;text-transform:uppercase;letter-spacing:.4px}.chip span{font-size:11pt;font-weight:700}.cols{display:flex;gap:10px;margin-bottom:10px}.card{flex:1;background:#fff;border:1px solid #D7E6EA;border-radius:12px;overflow:hidden}.band{padding:5px 12px;color:#fff;font-weight:800;font-size:10.5pt;border-radius:12px 12px 0 0}.navy{background:#0B3057}.green{background:#2FA37F}.teal{background:#0D818F}.kv{padding:6px 12px 8px;font-size:9pt}.kv div{display:flex;padding:3px 0;border-bottom:1px dashed #E2ECEF}.kv div:last-child{border:0}.kv b{width:34%;color:#12406E}.ph{color:#9A6B00;font-weight:600}.secc{display:inline-block;background:#0B3057;color:#fff;font-weight:800;font-size:10.5pt;padding:4px 14px;border-radius:999px;margin:4px 0 6px}.secc.g{background:#2FA37F}table.t{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #D7E6EA;border-radius:12px;overflow:hidden;font-size:9pt;margin-bottom:10px}.t th{background:#0D818F;color:#fff;text-align:left;padding:6px 9px;font-size:8.5pt}.t td{padding:7px 9px;border-top:1px solid #E2ECEF;vertical-align:top}.t .r{text-align:right;white-space:nowrap}.tot{display:flex;gap:10px;align-items:stretch;margin-bottom:10px}.cascade{flex:1.25;background:#fff;border:1px solid #D7E6EA;border-radius:12px;padding:8px 10px}.row{display:flex;justify-content:space-between;align-items:center;background:#EEF6F7;border-radius:8px;padding:6px 11px;font-size:10pt;margin:3px 0}.row.neg{background:#FDF0EE;color:#9B2C1F}.arrow{text-align:center;color:#0D818F;font-size:9pt;line-height:.9}.final{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#CFF0E2,#E3F7EE);border:1.5px solid #2FA37F;border-radius:10px;padding:8px 12px;margin-top:4px;font-weight:800;font-size:14pt;color:#0B3057}.final span:last-child{color:#1E7D5E}.side{flex:1;display:flex;flex-direction:column;gap:8px}.info{background:#fff;border:1px solid #D7E6EA;border-left:5px solid #0D818F;border-radius:10px;padding:7px 10px;font-size:8.5pt;line-height:1.35}.info.g{border-left-color:#2FA37F;background:#F0FAF5}.info.n{border-left-color:#0B3057;background:#EEF2F7}.info b{color:#0B3057}.notas{list-style:none;font-size:8.6pt;line-height:1.4;margin-bottom:10px}.notas li{padding-left:20px;position:relative;margin:3px 0}.notas li:before{content:"✓";position:absolute;left:0;top:-1px;width:14px;height:14px;border-radius:50%;background:#2FA37F;color:#fff;font-size:8pt;text-align:center;line-height:14px;font-weight:800}.firmas{display:flex;gap:10px}.firma{flex:1;background:#fff;border:1px solid #D7E6EA;border-radius:12px;padding:8px 12px;font-size:9pt;height:30mm;position:relative}.firma b{color:#0D818F;font-size:8pt;text-transform:uppercase;letter-spacing:.4px}.firma .l{position:absolute;bottom:8mm;left:12px;right:12px;border-top:1px solid #9FB7C0;padding-top:3px;font-size:8pt;color:#5B7385}.pie{position:absolute;bottom:8mm;left:14mm;right:14mm;text-align:center;font-size:7.5pt;font-style:italic;color:#5B7385}.pie:before{content:"";display:block;height:3px;border-radius:2px;background:linear-gradient(90deg,#12406E,#0D818F 55%,#38AF88);margin-bottom:5px}.chip{font-size:11pt;font-weight:700}.noprint{position:fixed;top:10px;right:10px}@media print{.noprint{display:none}body{background:#F8FBFB}}`;
+const edPh = (v, ph) => v ? esc(v) : `<span class="ph">[${esc(ph)}]</span>`;
+const edKV = rows => rows.map(([k, v]) => `<div><b>${esc(k)}</b><span>${v}</span></div>`).join('');
+function edDoc(titulo, sub, aviso, cuerpo, pie) {
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>${ED_CSS}</style></head><body><div class="pg"><h1>${esc(titulo)}</h1><div class="sub">${esc(sub)}</div><div class="grad"></div>` +
+    (aviso ? `<div class="aviso">${aviso}</div>` : '') + cuerpo + `<div class="pie">${esc(pie)}</div></div></body></html>`;
+}
+function edFecha(f) { if (!f) return ''; const d = new Date(f + 'T12:00:00'); return isNaN(d) ? esc(f) : d.toLocaleDateString('es-ES'); }
+function edCascada(filas, final, lado) {
+  return `<div class="tot"><div class="cascade">` + filas.map(([k, v, neg]) => `<div class="row${neg ? ' neg' : ''}"><span>${esc(k)}</span><b>${v}</b></div><div class="arrow">▼</div>`).join('') +
+    `<div class="final"><span>${esc(final[0])}</span><span>${final[1]}</span></div></div><div class="side">${lado}</div></div>`;
+}
+function htmlFacturaED(p, v) {
+  const cant = Number(String(v.cantidad || 1).replace(',', '.')) || 1, precio = Number(String(v.precio || 0).replace(',', '.')) || 0;
+  const base = Math.round(cant * precio * 100) / 100, iva = Math.round(base * 21) / 100, ret = Number(v.retencion) || 0, imR = Math.round(base * ret) / 100;
+  const total = Math.round((base + iva) * 100) / 100, liq = Math.round((total - imR) * 100) / 100;
+  const filas = [['Base imponible', csEuros(base)], ['IVA 21 %', '+ ' + csEuros(iva)]].concat(ret ? [['Total factura', csEuros(total)], ['Retención de IRPF (' + ret + ' %)', '− ' + csEuros(imR), 1]] : []);
+  const cuerpo = `<div class="top meta"><div class="chip"><b>Nº de factura</b>${edPh(v.numero, 'NÚMERO')}</div><div class="chip"><b>Fecha de expedición</b>${edPh(edFecha(v.fecha), 'FECHA')}</div><div class="chip"><b>Fecha de la operación</b>${edPh(edFecha(v.fecha_op || v.fecha), 'FECHA')}</div></div>` +
+    `<div class="cols"><div class="card"><div class="band navy">Emisor</div><div class="kv">${edKV([['Nombre comercial', edPh(p.nombre, 'NOMBRE COMERCIAL')], ['Titular', edPh(p.representante, 'NOMBRE Y APELLIDOS')], ['NIF', edPh(p.cif, 'NIF DEL TITULAR')], ['Domicilio', edPh(p.domicilio, 'DIRECCIÓN, CP, LOCALIDAD')], ['Contacto', edPh(v.contacto, 'EMAIL · TELÉFONO')]])}</div></div>` +
+    `<div class="card"><div class="band green">Cliente</div><div class="kv">${edKV([['Razón social', edPh(v.cliente, 'RAZÓN SOCIAL DEL CLIENTE')], ['CIF', edPh(v.cif_cliente, 'CIF DEL CLIENTE')], ['Domicilio', edPh(v.dom_cliente, 'DOMICILIO DEL CLIENTE')]])}</div></div></div>` +
+    `<div class="secc">Concepto</div><table class="t"><tr><th>Descripción</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Importe</th></tr><tr><td><b>${esc(v.concepto || 'Servicio')}</b>${v.descripcion ? ': ' + esc(v.descripcion) : ''}</td><td class="r">${cant}</td><td class="r">${csEuros(precio)}</td><td class="r"><b>${csEuros(base)}</b></td></tr></table>` +
+    `<div class="secc g">Importes</div>` + edCascada(filas, [ret ? 'Líquido a pagar' : 'Total a pagar', csEuros(ret ? liq : total)],
+      `<div class="info"><b>Forma de pago:</b> transferencia a ${edPh(v.iban, 'IBAN')} en los 15 días siguientes, indicando el nº de factura.</div>` +
+      (ret ? `<div class="info g"><b>Retención del ${ret} %:</b> la ingresa el cliente en Hacienda (modelo 111) y entrega el certificado anual.</div>` : `<div class="info g"><b>Sin retención de IRPF:</b> el cliente paga el total y no presenta nada a Hacienda.</div>`) +
+      `<div class="info n"><b>Contrato:</b> servicio prestado conforme al contrato de servicios firmado entre las partes.</div>`);
+  return edDoc('Factura', 'EntornoSeguro · Implantación del sistema de protección de menores en el deporte', '', cuerpo, 'Factura emitida conforme al Reglamento de facturación (RD 1619/2012). Conserva la numeración correlativa.');
+}
+const ED_CONCEPTOS = {
+  'Implantación nivel Básico': [290, 'implantación del sistema de protección de menores en el deporte (LOPIVI y Protocolo Marco de Andalucía): análisis de riesgos, protocolo, código de conducta, designación del Delegado/a de Protección, canal de comunicación, flujograma, cartel, información para familias, sesión de entrega con formación básica e informe de implantación. Pago único'],
+  'Implantación nivel Medio': [490, 'implantación del sistema de protección de menores en el deporte (LOPIVI y Protocolo Marco de Andalucía) para varias modalidades o con viajes con pernocta, con la documentación completa, sesión de entrega con formación básica e informe de implantación. Pago único'],
+  'Implantación nivel Multisección': [990, 'implantación del sistema de protección de menores en el deporte (LOPIVI y Protocolo Marco de Andalucía) adaptada por secciones e instalaciones, con coordinación con empresas externas, sesión de entrega e informe de implantación. Pago único'],
+  'Mantenimiento por temporada · Básico': [79, 'revisión y actualización anual de la documentación del sistema de protección y apoyo al Delegado/a de Protección'],
+  'Mantenimiento por temporada · Medio': [149, 'revisión y actualización anual de la documentación del sistema de protección y apoyo al Delegado/a de Protección'],
+  'Mantenimiento por temporada · Multisección': [290, 'revisión y actualización anual de la documentación del sistema de protección y apoyo al Delegado/a de Protección'],
+  'Formación de refuerzo': [50, 'sesión de 1,5 h de formación en protección de menores en el deporte'],
+  'Otro concepto': [0, '']
+};
+async function abrirFacturaED() {
+  const d = await run(() => API.call('datosContrato', {}));
+  modal('🧾 Factura', [['numero', 'Número de factura', '', true], ['fecha', 'Fecha de expedición', 'date', true], ['cliente', 'Cliente: razón social', '', true], ['cif_cliente', 'Cliente: CIF'], ['dom_cliente', 'Cliente: domicilio'],
+    ['concepto', 'Concepto', Object.keys(ED_CONCEPTOS)], ['descripcion', 'Descripción', 'textarea'], ['cantidad', 'Cantidad', 'number'], ['precio', 'Precio unitario sin IVA (€)', 'number', true],
+    ['retencion', 'Retención de IRPF', [['0', 'Sin retención (como en la escuela de fútbol)'], ['15', 'El cliente retiene el 15 %'], ['7', 'El cliente retiene el 7 %']]],
+    ['iban', 'IBAN para el cobro'], ['contacto', 'Contacto del emisor (email · teléfono)']],
+    { fecha: new Date().toISOString().slice(0, 10), concepto: 'Implantación nivel Básico', descripcion: ED_CONCEPTOS['Implantación nivel Básico'][1], cantidad: 1, precio: 290, retencion: '0', contacto: 'entornoseguro.deporte@gmail.com · 650 568 503' },
+    async v => abrirInforme(htmlFacturaED(d.prestador || {}, v)));
+  const f = $('#modal-form'); if (!f) return;
+  if (f.concepto) f.concepto.onchange = () => { const c = ED_CONCEPTOS[f.concepto.value]; if (c) { f.precio.value = c[0]; f.descripcion.value = c[1]; } };
+  const fl = f.querySelector('.fields'); if (fl) fl.insertAdjacentHTML('afterend', '<p class="nota">Base + IVA 21 %, sin retención por defecto. Lleva tu numeración correlativa. Abre el PDF y guárdalo con «Imprimir / Guardar PDF».</p>');
+}
+function htmlLiquidacionED(p, v) {
+  const L = csLineasLiq(v.lineas), ret = Number(v.retencion) || 0, alta = v.alta === 'SI';
+  const bruto = Math.round(L.reduce((a, x) => a + x.com, 0) * 100) / 100, imp = Math.round(bruto * ret) / 100, neto = Math.round((bruto - imp) * 100) / 100;
+  const filas = L.length ? L.map(x => `<tr><td>${esc(x.club)}</td><td>${esc(x.servicio)}</td><td class="r">${csEuros(x.cobrado)}</td><td class="r">${x.pct} %</td><td class="r"><b>${csEuros(x.com)}</b></td></tr>`).join('')
+    : '<tr><td colspan="5"><span class="ph">[AÑADE LAS LÍNEAS: club; servicio; importe cobrado sin IVA; % de comisión]</span></td></tr>';
+  const cuerpo = `<div class="top meta"><div class="chip"><b>Nº de liquidación</b>${edPh(v.numero, 'NÚMERO')}</div><div class="chip"><b>Fecha</b>${edPh(edFecha(v.fecha), 'FECHA')}</div><div class="chip"><b>Periodo liquidado</b>${edPh(v.periodo, 'MES O TRIMESTRE')}</div></div>` +
+    `<div class="cols"><div class="card"><div class="band navy">Pagador</div><div class="kv">${edKV([['Nombre comercial', edPh(p.nombre, 'NOMBRE COMERCIAL')], ['Titular', edPh(p.representante, 'NOMBRE Y APELLIDOS')], ['NIF', edPh(p.cif, 'NIF DEL TITULAR')], ['Domicilio', edPh(p.domicilio, 'DIRECCIÓN, CP, LOCALIDAD')]])}</div></div>` +
+    `<div class="card"><div class="band green">Agente colaborador</div><div class="kv">${edKV([['Nombre', edPh(v.nombre, 'NOMBRE Y APELLIDOS')], ['NIF', edPh(v.nif, 'NIF DEL AGENTE')], ['Domicilio', edPh(v.domicilio, 'DOMICILIO DEL AGENTE')], ['Situación', alta ? 'Dado de alta como autónomo' : 'No dado de alta como autónomo']])}</div></div></div>` +
+    `<div class="secc">Detalle de comisiones</div><table class="t"><tr><th>Club</th><th>Servicio</th><th class="r">Cobrado (sin IVA)</th><th class="r">Comisión</th><th class="r">Bruto</th></tr>${filas}</table>` +
+    `<div class="secc g">Importes</div>` + edCascada([['Comisión bruta', csEuros(bruto)]].concat(ret ? [['Retención de IRPF (' + ret + ' %)', '− ' + csEuros(imp), 1]] : []), ['Importe a pagar al agente', csEuros(neto) + (alta ? ' + IVA' : '')],
+      `<div class="info"><b>Forma de pago:</b> transferencia a ${edPh(v.iban, 'IBAN DEL AGENTE')} en los 15 días siguientes a la firma.</div>` +
+      `<div class="info g"><b>${alta ? 'Con IVA:' : 'Sin IVA:'}</b> ${alta ? 'el agente emite su factura por estos importes con el IVA y la retención indicados.' : 'el agente no está dado de alta como autónomo.'}</div>` +
+      `<div class="info n"><b>Retención:</b> ${ret ? 'se ingresa en Hacienda a nombre del agente (modelo 111). En enero recibe el certificado anual.' : 'sin retención; el agente declara estas comisiones en su IRPF.'}</div>`) +
+    `<div class="secc">Notas para el agente</div><ul class="notas"><li>La retención es un adelanto de tu IRPF: la descuentas en tu declaración de la renta.</li><li>7 % en lugar del 15 % solo si acreditas por escrito que eres profesional de nuevo inicio.</li><li>Comisiones sobre importes ya cobrados al club, según el contrato de colaboración firmado.</li></ul>` +
+    `<div class="firmas"><div class="firma"><b>Por ${esc(p.nombre || 'el pagador')}</b><div class="l">${edPh(p.representante, 'NOMBRE DEL TITULAR')} · Fecha:</div></div><div class="firma"><b>${alta ? 'Conforme, el agente' : 'Recibí, el agente'}</b><div class="l">${edPh(v.nombre, 'NOMBRE DEL AGENTE')} · Fecha:</div></div></div>`;
+  return edDoc('Hoja de liquidación de comisiones', 'EntornoSeguro · Agentes colaboradores', alta ? '' : '<b>Agente no dado de alta como autónomo:</b> esta hoja es su documento de cobro, sin IVA y con la retención indicada.', cuerpo, 'Solo se liquidan importes efectivamente cobrados a los clientes.');
+}
+(function () {
+  const baseLiq = abrirLiquidacionAgente;
+  abrirLiquidacionAgente = async function () {
+    await baseLiq.apply(this, arguments);
+    const f = $('#modal-form'); if (!f || !f.lineas) return;
+    const fl = f.querySelector('.fields');
+    if (fl && !f.numero) fl.insertAdjacentHTML('afterbegin', '<label>Número de liquidación<input name="numero"></label><label>Fecha<input name="fecha" type="date" value="' + new Date().toISOString().slice(0, 10) + '"></label><label>Domicilio del agente<input name="domicilio"></label><label>IBAN del agente<input name="iban"></label>');
+  };
+  const baseHtml = htmlLiquidacionAgente;
+  htmlLiquidacionAgente = function (p, v) { return v && v.formato === 'word' ? baseHtml(p, v) : htmlLiquidacionED(p, v); };
+  const bd = loadDocumentacion;
+  loadDocumentacion = async function () {
+    await bd.apply(this, arguments);
+    if (typeof esMaestra === 'function' && !esMaestra()) return;
+    const c = $('#card-servicios .ia-acciones');
+    if (c && !$('#btn-factura')) { c.insertAdjacentHTML('beforeend', ' <button class="btn ghost" type="button" id="btn-factura">🧾 Factura</button>'); $('#btn-factura').onclick = () => abrirFacturaED(); }
+  };
+})();
 // ---------- FIN BLOQUE ENTORNOSEGURO (coordinación + guía) ----------
 
 </script>
